@@ -649,6 +649,54 @@ export const moreReviews: WallReview[] = [
 /** Every review with text, for the homepage wall: the twelve with full write-ups first. */
 export const wallReviews: WallReview[] = [...reviews, ...moreReviews];
 
+/**
+ * Pictures from the reviewers' own public Google reviews, saved on 16 Dec 2026:
+ * their Google profile photo (`avatar`), and a photo they attached to the review
+ * (`photo`). Reviewers who use Google's default letter avatar have none here and
+ * show their initial. Never add stock or AI pictures to this list.
+ */
+export const reviewImages: Record<string, { avatar?: string; photo?: { src: string; alt: string } }> = {
+  "Aiemann Z.": { avatar: "/images/reviews/avatars/aiemann-zahabi.jpg" },
+  "Alyssa V.": { avatar: "/images/reviews/avatars/alyssa-valenti.jpg" },
+  Arshia: { avatar: "/images/reviews/avatars/arshia.jpg" },
+  "Bilal B.": { avatar: "/images/reviews/avatars/bilal-bazzi.jpg" },
+  "Clem V.": { avatar: "/images/reviews/avatars/clem-vil.jpg" },
+  "Daniel I.": { avatar: "/images/reviews/avatars/daniel-iannuzzi.jpg" },
+  "Devon L.": { avatar: "/images/reviews/avatars/devon-larratt.jpg" },
+  "Dylan N.": { avatar: "/images/reviews/avatars/dylan-nadler.jpg" },
+  "Eliane L.": { avatar: "/images/reviews/avatars/eliane-lagrange.jpg" },
+  "Francis G.": { avatar: "/images/reviews/avatars/francis-gaudu.jpg" },
+  "Hanna E.": { avatar: "/images/reviews/avatars/hanna-el-fishawy.jpg" },
+  "Jason D.": { avatar: "/images/reviews/avatars/jason-dixon.jpg" },
+  "Jason G.": { avatar: "/images/reviews/avatars/jason-gauvin.jpg" },
+  "Jon S.": { avatar: "/images/reviews/avatars/jon-solorzano.jpg" },
+  "Manpreet K.": { avatar: "/images/reviews/avatars/manpreet-kooner.jpg" },
+  "Russel N.": { avatar: "/images/reviews/avatars/russel-niere.jpg" },
+  "Sagar M.": { avatar: "/images/reviews/avatars/sagar-modi.jpg" },
+  "Sidney S.": { avatar: "/images/reviews/avatars/sidney-sereda-climenhage.jpg" },
+  "Suzanna S.": { avatar: "/images/reviews/avatars/suzanna-shahbazian.jpg" },
+  "Michel G.": { photo: { src: "/images/reviews/photos/michel-georges.jpg", alt: "Michel taking a mirror selfie in the gym" } },
+  "James V.": {
+    avatar: "/images/reviews/avatars/james-vanglath.jpg",
+    photo: { src: "/images/reviews/photos/james-vanglath.jpg", alt: "James and another man standing in a boxing gym" },
+  },
+  "Jonathan P.": {
+    avatar: "/images/reviews/avatars/jonathan-prentice.jpg",
+    photo: { src: "/images/reviews/photos/jonathan-prentice.jpg", alt: "Jonathan's progress photos side by side, shirtless" },
+  },
+  "Jose S.": { photo: { src: "/images/reviews/photos/jose-jorge-santiago.jpg", alt: "Jose flexing at home, lean with visible abs" } },
+  "Sheena C.": {
+    avatar: "/images/reviews/avatars/sheena-connolly.jpg",
+    photo: { src: "/images/reviews/photos/sheena-connolly.jpg", alt: "Sheena at the summit sign on Mount Kilimanjaro" },
+  },
+  "TaeKyung M.": {
+    avatar: "/images/reviews/avatars/taekyung-mosher.jpg",
+    photo: { src: "/images/reviews/photos/taekyung-mosher.jpg", alt: "TaeKyung in a USA team jacket with a medal, next to a boxing ring" },
+  },
+  "Drew A.": { photo: { src: "/images/reviews/photos/drew-arpin.jpg", alt: "Drew sparring in a gym" } },
+  "Jabez A.": { photo: { src: "/images/reviews/photos/jabez-anderson.jpg", alt: "Jabez flexing, shirtless" } },
+};
+
 export const pressLogos =["Karate Combat", "Global News", "The Fight Space", "TriStar Gym"];
 
 export const press = [

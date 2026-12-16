@@ -5,6 +5,7 @@ import { formatPrice, lines, type PublicProduct } from "@/lib/product-options";
 import type { GoalValue } from "@/lib/leads";
 import { LeadForm } from "@/components/lead-form";
 import { Scroller } from "@/components/scroller";
+import { TestimonialWall } from "@/components/testimonial-wall";
 import { ProofBar, ReviewCard, StatsRow } from "@/components/sections";
 import { Arrow, Button, Container, Eyebrow, Stars, cn } from "@/components/ui";
 
@@ -481,59 +482,41 @@ export function SalesPage({ product }: { product: PublicProduct }) {
 
 /* ───────────────────────── Landing page ───────────────────────── */
 
+/**
+ * Ad and bio traffic. One job: get the form filled. A massive headline, the
+ * subheadline, the form, then a page and a half of client testimonials that
+ * end in a button back up to the form.
+ */
 export function LandingPage({ product }: { product: PublicProduct }) {
   const l = product.landing_page;
   const s = product.sales_page;
   const cta = l.cta || s.cta || "Get started";
-  const outcomes = parsePairs(s.outcomes);
-  const results = resultsByGoal[product.goal] ?? [];
+  const subheadline = l.subheadline || s.subheadline;
 
   return (
     <>
-      {/* Above the fold: headline, subheadline, form */}
       <section className="relative isolate overflow-hidden bg-charcoal text-off-white">
-        <Photo src={heroImage(product)} alt="" preload sizes="100vw" className="-z-20 object-cover object-[65%_35%] opacity-60" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(9,16,28,0.96)_0%,rgba(9,16,28,0.86)_50%,rgba(9,16,28,0.6)_100%)] max-lg:bg-[rgba(9,16,28,0.86)]" />
-        <Container className="grid items-center gap-10 pb-16 pt-28 sm:pt-32 lg:min-h-[min(100svh,960px)] lg:grid-cols-[1.05fr_1fr] lg:gap-14 lg:py-24">
-          <div className="flex flex-col gap-5">
-            {s.callout && <p className="eyebrow text-blue-pale">{s.callout}</p>}
-            <h1 className="display max-w-[18ch] text-[40px] leading-[0.95] sm:text-[52px] lg:text-[60px]">{l.headline || s.headline || product.title}</h1>
-            {(l.subheadline || s.subheadline) && <p className="max-w-[48ch] text-[18px] leading-relaxed text-mist">{l.subheadline || s.subheadline}</p>}
-            <ProofLine />
-          </div>
-          <div id="form" className="scroll-mt-24 rounded-[6px] border border-line-dark bg-charcoal/90 p-6 shadow-[0_30px_80px_rgba(0,0,0,0.45)] backdrop-blur sm:p-8">
-            <p className="display mb-1 text-[30px] leading-none">{l.formTitle || s.closeTitle || `Start ${product.title}`}</p>
-            <PriceTag product={product} dark />
-            <div className="mt-5">
-              <OfferForm product={product} pageType="landing" cta={cta} />
+        <Photo src={heroImage(product)} alt="" preload sizes="100vw" className="-z-20 object-cover object-[65%_30%] opacity-45" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(9,16,28,0.92)_0%,rgba(9,16,28,0.78)_45%,rgba(9,16,28,0.97)_100%)]" />
+        <Container className="flex flex-col items-center pb-16 pt-28 text-center sm:pb-24 sm:pt-36">
+          {s.callout && <p className="eyebrow max-w-[60ch] text-blue-pale">{s.callout}</p>}
+          <h1 className="display mt-5 max-w-[15ch] text-balance text-[56px] leading-[0.86] sm:text-[88px] lg:text-[124px]">
+            {l.headline || s.headline || product.title}
+          </h1>
+          {subheadline && <p className="mt-6 max-w-[46ch] text-balance text-[19px] leading-relaxed text-mist sm:text-[23px]">{subheadline}</p>}
+          <ProofLine className="mt-6 justify-center" />
+
+          <div id="form" className="mt-10 w-full max-w-[620px] scroll-mt-8 rounded-[14px] bg-paper p-6 text-left text-charcoal shadow-[0_40px_100px_rgba(0,0,0,0.5)] sm:mt-12 sm:p-9">
+            <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+              <p className="display text-[32px] leading-none sm:text-[38px]">{l.formTitle || s.closeTitle || `Start ${product.title}`}</p>
+              <PriceTag product={product} />
             </div>
+            <OfferForm product={product} pageType="landing" tone="light" cta={cta} />
           </div>
         </Container>
       </section>
 
-      {/* Results and reviews first */}
-      {results.length > 0 && (
-        <section aria-label="Client results" className="bg-off-white pt-12 sm:pt-16">
-          <Container className="grid gap-3 md:grid-cols-3">
-            {results.slice(0, 3).map((r) => (
-              <ResultCard key={r.name} result={r} className="border border-line shadow-none" />
-            ))}
-          </Container>
-        </section>
-      )}
-      <ReviewsRow goal={product.goal} count={4} />
-
-      {/* Benefits */}
-      {outcomes.length > 0 && (
-        <BenefitList items={outcomes} photo={photos(product).win} title={s.outcomesTitle || "What you get"}>
-          <div>
-            <Button href="#form" size="lg">{cta} <Arrow /></Button>
-          </div>
-        </BenefitList>
-      )}
-
-      <CoachBand />
-      <ProofBar />
+      <TestimonialWall goal={product.goal} cta={cta} />
     </>
   );
 }
