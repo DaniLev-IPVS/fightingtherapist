@@ -1,5 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { Analytics } from "@/components/analytics";
 import { AttributionCapture } from "@/components/attribution-capture";
 import { ScrollEffects } from "@/components/scroll-effects";
 import { site } from "@/content/site";
@@ -25,6 +27,9 @@ export default function LandingLayout({ children }: Readonly<{ children: React.R
           </div>
         </div>
       </footer>
+      <Suspense fallback={null}>
+        <Analytics />
+      </Suspense>
       <AttributionCapture />
       <ScrollEffects />
     </>

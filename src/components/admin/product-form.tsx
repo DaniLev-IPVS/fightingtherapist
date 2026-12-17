@@ -102,10 +102,10 @@ export function ProductForm({
         </Field>
 
         <fieldset className="flex flex-col gap-2">
-          <legend className="mb-1.5 text-[14px] font-semibold">Visibility</legend>
+          <legend className="mb-1.5 text-[14px] font-semibold">Pages</legend>
           {[
-            ["draft", "Draft (pages stay hidden)"],
-            ["published", "Published (pages are live)"],
+            ["draft", "Off (pages are hidden)"],
+            ["published", "On (pages are live)"],
           ].map(([v, l]) => (
             <label key={v} className="flex items-center gap-2 text-[15px]">
               <input type="radio" name="status" value={v} defaultChecked={(product?.status ?? "draft") === v} /> {l}

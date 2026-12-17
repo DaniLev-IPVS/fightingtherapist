@@ -3,12 +3,28 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { nav } from "@/content/site";
 import { Button, cn } from "@/components/ui";
 
+function CurrentNavLinks() {
+  return <NavLinks path={usePathname()} />;
+}
+
+function NavLinks({ path }: { path?: string }) {
+  return nav.map((item) => (
+    <Link
+      key={item.href}
+      href={item.href}
+      className={cn("font-mono text-[12px] uppercase tracking-[0.14em] transition-colors hover:text-white", path === item.href ? "text-white" : "text-mist")}
+      aria-current={path === item.href ? "page" : undefined}
+    >
+      {item.label}
+    </Link>
+  ));
+}
+
 export function Header() {
-  const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
 
@@ -47,19 +63,10 @@ export function Header() {
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-8 md:flex">
-          {nav.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={cn(
-                "font-mono text-[12px] uppercase tracking-[0.14em] transition-colors hover:text-white",
-                pathname === item.href ? "text-white" : "text-mist",
-              )}
-              aria-current={pathname === item.href ? "page" : undefined}
-            >
-              {item.label}
-            </Link>
-          ))}
+          {/* The page address isn't known yet when a new offer's page is first built, so only the highlight waits for it. */}
+          <Suspense fallback={<NavLinks />}>
+            <CurrentNavLinks />
+          </Suspense>
         </nav>
 
         <div className="flex items-center gap-3">

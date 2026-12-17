@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { track } from "@/lib/analytics";
 import { getAttribution } from "@/lib/attribution";
 import { GOALS, validateLead, type GoalValue, type LeadErrors, type LeadInput } from "@/lib/leads";
 import { cn } from "@/components/ui";
@@ -36,6 +37,14 @@ export function LeadForm({
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [download, setDownload] = useState<string | null>(null);
   const goalRef = useRef<HTMLSelectElement>(null);
+  const started = useRef(false);
+
+  /** Counted once, when they first touch a field. */
+  function onStart() {
+    if (started.current) return;
+    started.current = true;
+    track("form started", { form: "basic", page_type: pageType, offer });
+  }
 
   useEffect(() => {
     if (!goalFromUrl || !goalRef.current) return;
@@ -51,7 +60,7 @@ export function LeadForm({
       : "border-line bg-paper text-charcoal placeholder:text-steel focus:border-blue",
   );
   const label = cn("text-[14px] font-semibold", dark ? "text-mist" : "text-charcoal");
-  const errorText = "text-[13px] text-[#ff8a80]";
+  const errorText = cn("text-[13px]", dark ? "text-[#ff8a80]" : "text-red-700");
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -81,6 +90,7 @@ export function LeadForm({
       if (res.ok && data.ok) {
         if (data.download?.startsWith("https://")) setDownload(data.download);
         setStatus("sent");
+        track("form sent", { form: "basic", page_type: pageType, offer });
       } else {
         setErrors(data.errors ?? {});
         setStatus("error");
@@ -119,7 +129,7 @@ export function LeadForm({
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={onSubmit} onFocus={onStart} noValidate className="ph-no-capture flex flex-col gap-4">
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label htmlFor={`${id}-name`} className={label}>Name</label>

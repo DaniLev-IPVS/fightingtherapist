@@ -85,8 +85,20 @@ export type ProductInput = Omit<Product, "id" | "created_at" | "updated_at" | "s
 /** Public product shape: never includes the file link, which only free sign-ups receive. */
 export type PublicProduct = Omit<Product, "file_url" | "created_at"> & { has_file: boolean };
 
+/** Why a product can't be switched on yet, or null when it can. */
+export function cantSwitchOn(p: Pick<Product, "close" | "price_cents" | "file_url">) {
+  if (p.close === "buy" && p.price_cents == null) return "Add a price first.";
+  if (p.close === "free" && !p.file_url) return "Add the file link first.";
+  return null;
+}
+
 export const salesPath = (slug: string) => `/programs/${slug}`;
 export const landingPath = (slug: string) => `/go/${slug}`;
+/** The same two pages with the advanced form (Zack's coaching application) in place of the basic one. */
+export const salesApplyPath = (slug: string) => `${salesPath(slug)}/apply`;
+export const landingApplyPath = (slug: string) => `${landingPath(slug)}/apply`;
+/** Free downloads only ask for an email, so they have no advanced version. */
+export const hasAdvancedForm = (p: Pick<Product, "close">) => p.close !== "free";
 export const kindLabel = (k: string) => KINDS.find((x) => x.value === k)?.label ?? k;
 export const closeLabel = (c: string) => CLOSES.find((x) => x.value === c)?.label ?? c;
 

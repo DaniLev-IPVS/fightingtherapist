@@ -1,8 +1,10 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
+import { ui } from "@/content/questionnaire";
 import { offerImages, quoteForGoal, reviews as allReviews } from "@/content/site";
 import { formatPrice, lines, type PublicProduct } from "@/lib/product-options";
 import type { GoalValue } from "@/lib/leads";
+import { ApplicationForm } from "@/components/application-form";
 import { LeadForm } from "@/components/lead-form";
 import { TestimonialWall } from "@/components/testimonial-wall";
 import { ProofBar, StatsRow } from "@/components/sections";
@@ -12,6 +14,9 @@ import { Arrow, Button, Container, Eyebrow, Stars, cn } from "@/components/ui";
  * Shared pieces for /programs/[slug] (sales page) and /go/[slug] (landing page).
  * Headings here are plain and specific. No slogan lines: proof is shown, not announced.
  */
+
+/** basic = name, email and a message. advanced = Zack's full coaching application. */
+export type FormVariant = "basic" | "advanced";
 
 const photos = (p: PublicProduct) => offerImages[p.goal] ?? offerImages.other;
 const heroImage = (p: PublicProduct) => p.image || photos(p).win.src;
@@ -76,10 +81,13 @@ export function ProofLine({ className }: { className?: string }) {
 }
 
 /** The close: contact form, free-download email, or (once Stripe is connected) checkout. */
-export function OfferForm({ product, pageType, tone = "dark", cta }: { product: PublicProduct; pageType: "sales" | "landing"; tone?: "dark" | "light"; cta?: string }) {
+export function OfferForm({ product, pageType, form, tone = "dark", cta }: { product: PublicProduct; pageType: "sales" | "landing"; form: FormVariant; tone?: "dark" | "light"; cta?: string }) {
   const goal = product.goal as GoalValue;
   if (product.close === "free") {
     return <LeadForm tone={tone} pageType={pageType} offer={product.slug} defaultGoal={goal} hideGoal minimal submitLabel={cta || "Send me the download"} />;
+  }
+  if (form === "advanced") {
+    return <ApplicationForm tone={tone} pageType={pageType} offer={product.slug} goal={goal} image={heroImage(product)} />;
   }
   // "buy" falls back to the contact form until Stripe checkout is connected.
   return <LeadForm tone={tone} pageType={pageType} offer={product.slug} defaultGoal={goal} hideGoal submitLabel={cta || "Send"} />;
@@ -189,7 +197,7 @@ function CoachBand() {
   );
 }
 
-function CloseSection({ product, title, text, cta }: { product: PublicProduct; title: string; text?: string; cta: string }) {
+function CloseSection({ product, title, text, cta, form }: { product: PublicProduct; title: string; text?: string; cta: string; form: FormVariant }) {
   return (
     <section id="start" className="scroll-mt-20 bg-charcoal py-20 text-off-white sm:py-28">
       <Container className="grid gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
@@ -200,11 +208,13 @@ function CloseSection({ product, title, text, cta }: { product: PublicProduct; t
           <p className="max-w-[46ch] text-[15px] text-steel-light">
             {product.close === "free"
               ? "Enter your name and email and the download opens right away."
-              : "Zack reads every message himself and replies within 24 hours, usually by email."}
+              : form === "advanced"
+                ? ui.thanks[0].en
+                : "Zack reads every message himself and replies within 24 hours, usually by email."}
           </p>
         </div>
         <div className="rounded-[6px] border border-line-dark bg-charcoal-2 p-6 sm:p-8">
-          <OfferForm product={product} pageType="sales" cta={cta} />
+          <OfferForm product={product} pageType="sales" cta={cta} form={form} />
         </div>
       </Container>
     </section>
@@ -290,24 +300,28 @@ function Comparison({ rows, left, title, joined }: { rows: [string, string][]; l
 
 /* ───────────────────────── Opening ───────────────────────── */
 
-/** The opening both pages share: a massive headline, the subheadline, then the form. */
-function OfferHero({ product, pageType, headline, subheadline, cta }: { product: PublicProduct; pageType: "sales" | "landing"; headline?: string; subheadline?: string | null; cta: string }) {
+/**
+ * The opening both pages share: a big headline, the subheadline, then the form.
+ * On laptops the headline runs over two wide lines and scales with the window
+ * height, so the form's first fields show without scrolling on a 13-inch screen.
+ */
+function OfferHero({ product, pageType, headline, subheadline, cta, form }: { product: PublicProduct; pageType: "sales" | "landing"; headline?: string; subheadline?: string | null; cta: string; form: FormVariant }) {
   const s = product.sales_page;
   return (
     <section className="relative isolate overflow-hidden bg-charcoal text-off-white">
       <Photo src={heroImage(product)} alt="" preload sizes="100vw" className="-z-20 object-cover object-[65%_30%] opacity-45" />
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(9,16,28,0.92)_0%,rgba(9,16,28,0.78)_45%,rgba(9,16,28,0.97)_100%)]" />
-      <Container className="flex flex-col items-center pb-16 pt-28 text-center sm:pb-24 sm:pt-36">
-        {s.callout && <p className="eyebrow max-w-[60ch] text-blue-pale">{s.callout}</p>}
-        <h1 className="display mt-5 max-w-[15ch] text-balance text-[56px] leading-[0.86] sm:text-[88px] lg:text-[124px]">{headline || product.title}</h1>
-        {subheadline && <p className="mt-6 max-w-[46ch] text-balance text-[19px] leading-relaxed text-mist sm:text-[23px]">{subheadline}</p>}
-        <ProofLine className="mt-6 justify-center" />
+      <Container className={cn("flex flex-col items-center pb-16 text-center sm:pb-24", pageType === "sales" ? "pt-24 lg:pt-[100px]" : "pt-[84px] lg:pt-10")}>
+        {s.callout && <p className="eyebrow max-w-[60ch] text-blue-pale lg:max-w-[96ch]">{s.callout}</p>}
+        <h1 className="display mt-3 max-w-[15ch] text-balance text-[44px] leading-[0.9] sm:text-[68px] lg:max-w-[32ch] lg:text-[clamp(56px,9.5svh,92px)]">{headline || product.title}</h1>
+        {subheadline && <p className="mt-4 max-w-[46ch] text-balance text-[18px] leading-normal text-mist sm:text-[20px] lg:max-w-[80ch]">{subheadline}</p>}
+        <ProofLine className="mt-3 justify-center" />
 
         {/* The sales page has the fixed site header, so the form stops lower there. */}
         <div
           id="form"
           className={cn(
-            "mt-10 w-full max-w-[620px] rounded-[14px] bg-paper p-6 text-left text-charcoal shadow-[0_40px_100px_rgba(0,0,0,0.5)] sm:mt-12 sm:p-9",
+            "mt-6 w-full max-w-[620px] rounded-[14px] bg-paper p-6 text-left text-charcoal shadow-[0_40px_100px_rgba(0,0,0,0.5)] sm:p-8",
             pageType === "sales" ? "scroll-mt-24" : "scroll-mt-8",
           )}
         >
@@ -315,7 +329,7 @@ function OfferHero({ product, pageType, headline, subheadline, cta }: { product:
             <p className="display text-[32px] leading-none sm:text-[38px]">{product.landing_page.formTitle || s.closeTitle || `Start ${product.title}`}</p>
             <PriceTag product={product} />
           </div>
-          <OfferForm product={product} pageType={pageType} tone="light" cta={cta} />
+          <OfferForm product={product} pageType={pageType} tone="light" cta={cta} form={form} />
         </div>
       </Container>
     </section>
@@ -324,7 +338,7 @@ function OfferHero({ product, pageType, headline, subheadline, cta }: { product:
 
 /* ───────────────────────── Sales page ───────────────────────── */
 
-export function SalesPage({ product }: { product: PublicProduct }) {
+export function SalesPage({ product, form = "basic" }: { product: PublicProduct; form?: FormVariant }) {
   const s = product.sales_page;
   const cta = s.cta || "Get started";
   const { pain, win, again } = photos(product);
@@ -337,7 +351,7 @@ export function SalesPage({ product }: { product: PublicProduct }) {
   return (
     <>
       {/* 1. Same opening as the landing page: headline, form, client testimonials */}
-      <OfferHero product={product} pageType="sales" headline={s.headline} subheadline={s.subheadline || product.summary} cta={cta} />
+      <OfferHero product={product} pageType="sales" headline={s.headline} subheadline={s.subheadline || product.summary} cta={cta} form={form} />
       <TestimonialWall goal={product.goal} cta={cta} height="short" exclude={quoteForGoal[product.goal]} />
 
       {/* 2. The problem, in the reader's words */}
@@ -424,7 +438,7 @@ export function SalesPage({ product }: { product: PublicProduct }) {
       <CoachBand />
 
       {/* 9. Close */}
-      <CloseSection product={product} title={s.closeTitle || `Start ${product.title}`} text={s.outcomeAgain} cta={cta} />
+      <CloseSection product={product} title={s.closeTitle || `Start ${product.title}`} text={s.outcomeAgain} cta={cta} form={form} />
       <ProofBar />
     </>
   );
@@ -437,14 +451,14 @@ export function SalesPage({ product }: { product: PublicProduct }) {
  * subheadline, the form, then a page and a half of client testimonials that
  * end in a button back up to the form.
  */
-export function LandingPage({ product }: { product: PublicProduct }) {
+export function LandingPage({ product, form = "basic" }: { product: PublicProduct; form?: FormVariant }) {
   const l = product.landing_page;
   const s = product.sales_page;
   const cta = l.cta || s.cta || "Get started";
 
   return (
     <>
-      <OfferHero product={product} pageType="landing" headline={l.headline || s.headline} subheadline={l.subheadline || s.subheadline} cta={cta} />
+      <OfferHero product={product} pageType="landing" headline={l.headline || s.headline} subheadline={l.subheadline || s.subheadline} cta={cta} form={form} />
       <TestimonialWall goal={product.goal} cta={cta} />
     </>
   );

@@ -1,17 +1,23 @@
 import Link from "next/link";
-import { closeLabel, formatPrice, kindLabel, landingPath, listProducts, salesPath } from "@/lib/products";
-import { Card, PageHeader, Pill, btnPrimary, formatDate } from "@/components/admin/ui";
-import { PageLink } from "@/components/admin/copy-link";
+import { cantSwitchOn, closeLabel, formatPrice, hasAdvancedForm, kindLabel, listProducts, type Product } from "@/lib/products";
+import { Card, PageHeader, btnPrimary, formatDate } from "@/components/admin/ui";
+import { PageLinks } from "@/components/admin/copy-link";
+import { listCategories } from "@/lib/tracking";
+import type { Category } from "@/lib/utm";
+import { OnOffSwitch } from "@/components/admin/on-off";
 
 export const metadata = { title: "Products" };
 
 export default async function ProductsPage() {
-  const products = await listProducts();
+  const [products, all] = await Promise.all([listProducts(), listCategories()]);
+  const categories = all.filter((c) => !c.archived_at);
+  const on = products.filter((p) => p.status === "published");
+  const off = products.filter((p) => p.status !== "published");
   return (
-    <div className="flex flex-col gap-6">
+    <div className="flex flex-col gap-8">
       <PageHeader
         title="Products"
-        intro="Coaching offers, PDFs and video lessons. Each gets a sales page and a landing page."
+        intro="Switch an offer on to put its sales and landing pages live. Off hides them and takes the offer out of the site's menus. Nothing is deleted."
         actions={<Link href="/admin/products/new" className={btnPrimary}>Add product</Link>}
       />
 
@@ -21,34 +27,51 @@ export default async function ProductsPage() {
           <Link href="/admin/products/new" className={btnPrimary}>Add the first product</Link>
         </Card>
       ) : (
-        <ul className="flex flex-col gap-3">
-          {products.map((p) => (
-            <li key={p.id}>
-              <Card className="flex flex-wrap items-center justify-between gap-4">
-                <div className="flex min-w-0 flex-col gap-1">
-                  <Link href={`/admin/products/${p.id}`} className="text-[18px] font-bold text-charcoal hover:text-blue">
-                    {p.title}
-                  </Link>
-                  <div className="flex flex-wrap items-center gap-2 text-[13px] text-steel">
-                    <Pill tone={p.status}>{p.status === "published" ? "Published" : "Draft"}</Pill>
-                    <span>{kindLabel(p.kind)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{closeLabel(p.close)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{formatPrice(p)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Edited {formatDate(p.updated_at)}</span>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <PageLink path={salesPath(p.slug)} label="Sales page" live={p.status === "published"} />
-                  <PageLink path={landingPath(p.slug)} label="Landing page" live={p.status === "published"} />
-                </div>
-              </Card>
-            </li>
-          ))}
-        </ul>
+        <>
+          <Group title="On" products={on} categories={categories} empty="Nothing is on, so no sales or landing pages are live." />
+          {off.length > 0 && <Group title="Off" products={off} categories={categories} />}
+        </>
       )}
     </div>
+  );
+}
+
+function Group({ title, products, categories, empty }: { title: string; products: Product[]; categories: Category[]; empty?: string }) {
+  return (
+    <section className="flex flex-col gap-3">
+      <h2 className="text-[18px] font-bold text-charcoal">
+        {title} <span className="font-normal text-steel">({products.length})</span>
+      </h2>
+      {products.length === 0 && <p className="text-[15px] text-steel">{empty}</p>}
+      <ul className="flex flex-col gap-3">
+        {products.map((p) => {
+          const live = p.status === "published";
+          return (
+            <li key={p.id}>
+              <Card className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+                <div className="flex min-w-0 items-center gap-5">
+                  <OnOffSwitch id={p.id} title={`${p.title} pages`} on={live} blocked={cantSwitchOn(p)} />
+                  <div className="flex min-w-0 flex-col gap-1">
+                    <Link href={`/admin/products/${p.id}`} className="text-[18px] font-bold text-charcoal hover:text-blue">
+                      {p.title}
+                    </Link>
+                    <div className="flex flex-wrap items-center gap-x-2 text-[13px] text-steel">
+                      <span>{kindLabel(p.kind)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{closeLabel(p.close)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{formatPrice(p)}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>Edited {formatDate(p.updated_at)}</span>
+                    </div>
+                  </div>
+                </div>
+                <PageLinks slug={p.slug} title={p.title} categories={categories} live={live} advanced={hasAdvancedForm(p)} />
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

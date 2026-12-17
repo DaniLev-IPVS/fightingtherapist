@@ -120,6 +120,17 @@
   transform: scale(1);
 }
 
+/* Advanced form: each slide glides in from the side you're heading to, its options one after another. */
+.app-slide { animation: app-slide 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+.app-slide-back { animation-name: app-slide-back; }
+.app-option { animation: app-option 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) calc(90ms + var(--i, 0) * 45ms) backwards; }
+.app-draw { stroke-dasharray: 1; animation: app-draw 0.7s ease-out 0.15s both; }
+.app-draw-late { animation-delay: 0.7s; animation-duration: 0.35s; }
+@keyframes app-slide { from { opacity: 0; transform: translateX(72px); } }
+@keyframes app-slide-back { from { opacity: 0; transform: translateX(-72px); } }
+@keyframes app-option { from { opacity: 0; transform: translateY(14px); } }
+@keyframes app-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
 /* Press names marquee. */
 .marquee-track { animation: marquee 28s linear infinite; }
 .marquee:hover .marquee-track { animation-play-state: paused; }

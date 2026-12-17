@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { sourceFromTouch, type TouchLike } from "@/lib/source";
 import type { LeadInput } from "@/lib/leads";
+import { checkAnswers, cleanHandle, isLang, type SavedAnswer } from "@/lib/questionnaire";
 import { isStage, stageOf, type BoardLead, type Counter, type Stage } from "@/lib/pipeline";
 
 export { STAGES as STATUSES, isStage as isStatus, stageLabel as statusLabel } from "@/lib/pipeline";
@@ -15,6 +16,7 @@ export type Lead = {
   phone: string | null;
   goal: string;
   message: string | null;
+  answers: SavedAnswer[];
   offer: string | null;
   page_type: string;
   status: Status;
@@ -61,13 +63,15 @@ export async function saveLead(input: LeadInput, userAgent: string | null) {
   const attribution = (input.attribution && typeof input.attribution === "object" ? input.attribution : null) as Attribution | null;
   const first = attribution?.first ?? attribution?.last ?? null;
   const source = sourceFromTouch(first);
+  const { answers } = input.answers ? checkAnswers(input.answers, isLang(input.lang) ? input.lang : "en") : { answers: [] };
+  const instagram = cleanHandle(answers.find((a) => a.id === "instagram")?.answer) || null;
   const sql = db();
   const rows = await sql`
-    insert into leads (name, email, phone, goal, message, offer, page_type, source,
+    insert into leads (name, email, phone, goal, message, answers, instagram, offer, page_type, source,
       utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer, landing_page, attribution, user_agent)
     values (
       ${input.name.trim()}, ${input.email.trim().toLowerCase()}, ${clip(input.phone, 40)}, ${input.goal},
-      ${clip(input.message, 2000)}, ${clip(input.offer, 120)}, ${input.pageType ?? "other"}, ${source},
+      ${clip(input.message, 2000)}, ${JSON.stringify(answers)}::jsonb, ${instagram}, ${clip(input.offer, 120)}, ${input.pageType ?? "other"}, ${source},
       ${clip(first?.utm_source, 200)}, ${clip(first?.utm_medium, 200)}, ${clip(first?.utm_campaign, 200)},
       ${clip(first?.utm_content, 200)}, ${clip(first?.utm_term, 200)}, ${clip(first?.referrer, 300)},
       ${clip(first?.landing_page, 300)}, ${attribution ? JSON.stringify(attribution) : null}, ${clip(userAgent, 300)}

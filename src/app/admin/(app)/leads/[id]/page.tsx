@@ -7,6 +7,7 @@ import { sourceLabel } from "@/lib/source";
 import { addNote, bumpLeadForm, removeLead, updateLeadStatus } from "@/app/admin/actions";
 import { Card, GymPage, btnDanger, btnGhost, formatDate, inputClass } from "@/components/admin/ui";
 import { StageIcon } from "@/components/admin/stage-icons";
+import { LeadAnswers } from "@/components/admin/lead-answers";
 import { DetailsForm, PhotoUpload } from "@/components/admin/lead-profile";
 import { cn } from "@/components/ui";
 
@@ -113,6 +114,12 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_400px]">
         <div className="flex flex-col gap-5">
+          {lead.answers.length > 0 && (
+            <Card className="flex flex-col gap-4 rounded-[14px]">
+              <h2 className="text-[18px] font-bold">Coaching application</h2>
+              <LeadAnswers answers={lead.answers} />
+            </Card>
+          )}
           <Card className="flex flex-col gap-3 rounded-[14px]">
             <h2 className="text-[18px] font-bold">Notes</h2>
             <form action={addNote} className="flex flex-col gap-3">
@@ -161,7 +168,7 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
               }}
             />
             <p className="text-[13px] text-steel">
-              Form: {lead.page_type}
+              Form: {lead.page_type}, {lead.answers.length > 0 ? "advanced" : "basic"}
               {lead.offer ? ` · ${lead.offer}` : ""}
             </p>
           </Card>

@@ -12,6 +12,8 @@ import { isCounter, isStage, type Counter, type Stage } from "@/lib/pipeline";
 import {
   LANDING_FIELDS,
   SALES_FIELDS,
+  cantSwitchOn,
+  getProduct,
   insertProduct,
   isClose,
   isGoal,
@@ -19,12 +21,17 @@ import {
   removeProduct,
   slugTaken,
   slugify,
+  setProductStatus,
   updateProduct,
   type ProductInput,
 } from "@/lib/products";
 
+import { categoryNameTaken, createCategory, ensureLink, renameCategory, setCategoryArchived, setLinkArchived } from "@/lib/tracking";
+import { KINDS, PLATFORMS, slugify as tagify, type Category } from "@/lib/utm";
+
 export type FormState = { error?: string; fieldErrors?: Record<string, string>; ok?: boolean } | undefined;
 
+const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i;
 const str = (f: FormData, k: string) => String(f.get(k) ?? "").trim();
 
 /** Only same-site paths, so ?next= can't bounce people to another domain. */
@@ -208,12 +215,12 @@ export async function saveProduct(_: FormState, form: FormData): Promise<FormSta
   }
   const status = str(form, "status") === "published" ? "published" : "draft";
   if (status === "published" && close === "buy" && price_cents == null) {
-    fieldErrors.price = "Products sold with Buy need a price before they can be published.";
+    fieldErrors.price = "Products sold with Buy need a price before they can be switched on.";
   }
   const fileUrl = str(form, "file_url");
   if (fileUrl && !/^https:\/\//.test(fileUrl)) fieldErrors.file_url = "Use a link that starts with https://";
   if (status === "published" && close === "free" && !fileUrl) {
-    fieldErrors.file_url = "Free downloads need a file link before they can be published.";
+    fieldErrors.file_url = "Free downloads need a file link before they can be switched on.";
   }
   const image = str(form, "image");
   if (image && !/^(https:\/\/|\/images\/)/.test(image)) fieldErrors.image = "Use an https:// link or a path starting with /images/";
@@ -246,6 +253,66 @@ export async function saveProduct(_: FormState, form: FormData): Promise<FormSta
   updateTag("products");
   if (!id) redirect(`/admin/products/${savedId}?saved=1`);
   return { ok: true };
+}
+
+/** On/off switch on the products list. */
+export async function switchProduct(form: FormData) {
+  await requireAdmin();
+  const product = await getProduct(str(form, "id"));
+  if (!product) return;
+  const on = str(form, "on") === "1";
+  if (on && cantSwitchOn(product)) return;
+  await setProductStatus(product.id, on ? "published" : "draft");
+  revalidatePath("/admin/products", "layout");
+  updateTag("products");
+}
+
+/* ── Tracking ── */
+
+type Saved = { error?: string };
+
+export async function addCategory(input: { name: string; source: string; medium: string }): Promise<Saved & { category?: Category }> {
+  await requireAdmin();
+  const name = String(input.name ?? "").trim().replace(/\s+/g, " ");
+  if (name.length < 2 || name.length > 60 || !tagify(name)) return { error: "Give it a name between 2 and 60 characters." };
+  if (!PLATFORMS.some((p) => p.value === input.source) || !KINDS.some((k) => k.value === input.medium)) return { error: "Pick where it is and what kind of link it is." };
+  if (await categoryNameTaken(name)) return { error: "You already have a category with this name." };
+  const category = await createCategory(name, input.source, input.medium);
+  revalidatePath("/admin", "layout");
+  return { category };
+}
+
+export async function editCategoryName(id: string, value: string): Promise<Saved> {
+  await requireAdmin();
+  const name = String(value ?? "").trim().replace(/\s+/g, " ");
+  if (!UUID.test(id)) return { error: "That category doesn't exist." };
+  if (name.length < 2 || name.length > 60) return { error: "Give it a name between 2 and 60 characters." };
+  if (await categoryNameTaken(name, id)) return { error: "You already have a category with this name." };
+  await renameCategory(id, name);
+  revalidatePath("/admin", "layout");
+  return {};
+}
+
+/** Makes the tagged link for a page and category if it's new, and returns it. */
+export async function trackedLink(input: { categoryId: string; path: string; note?: string }): Promise<Saved & { url?: string }> {
+  await requireAdmin();
+  const note = String(input.note ?? "").trim().replace(/\s+/g, " ").slice(0, 60) || null;
+  if (note && !tagify(note)) return { error: "Use letters or numbers in the note." };
+  const url = UUID.test(input.categoryId) ? await ensureLink(input.categoryId, String(input.path), note) : null;
+  if (!url) return { error: "That page or category isn't available anymore. Refresh and try again." };
+  revalidatePath("/admin/tracking", "layout");
+  return { url };
+}
+
+/** Archive or bring back a category or a link. Archived ones keep counting. */
+export async function archiveTracking(form: FormData) {
+  await requireAdmin();
+  const id = str(form, "id");
+  if (!UUID.test(id)) return;
+  const archived = str(form, "archived") === "1";
+  if (str(form, "what") === "category") await setCategoryArchived(id, archived);
+  else await setLinkArchived(id, archived);
+  revalidatePath("/admin", "layout");
 }
 
 export async function deleteProduct(form: FormData) {

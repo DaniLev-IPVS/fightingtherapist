@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { offers, type Offer } from "@/content/site";
+import type { Offer } from "@/content/site";
 import { Arrow, Button, Container, SectionHeading, cn } from "@/components/ui";
-import { programLinks } from "@/lib/products";
+import { activeOffers, programLinks } from "@/lib/products";
 
 const steps = ["Pick your program", "Get a plan built for you", "Train with weekly check-ins"];
 
@@ -11,7 +11,7 @@ const steps = ["Pick your program", "Get a plan built for you", "Train with week
  * into the header so "how it works" isn't a separate section.
  */
 export async function ProgramShelf() {
-  const programHref = await programLinks();
+  const [programHref, offers] = await Promise.all([programLinks(), activeOffers()]);
   const [lead, ...rest] = offers;
   return (
     <section className="bg-off-white py-20 sm:py-28">
@@ -30,7 +30,8 @@ export async function ProgramShelf() {
         <div className="grid gap-4 sm:grid-cols-2 lg:h-[680px] lg:grid-cols-4 lg:grid-rows-2">
           <ProgramTile offer={lead} href={programHref(lead.key)} large className="sm:col-span-2 lg:row-span-2" />
           {rest.map((o) => (
-            <ProgramTile key={o.key} offer={o} href={programHref(o.key)} />
+            // Two or fewer beside the big tile take the full width of their half.
+            <ProgramTile key={o.key} offer={o} href={programHref(o.key)} className={cn(rest.length <= 2 && "lg:col-span-2", rest.length === 1 && "lg:row-span-2")} />
           ))}
         </div>
       </Container>

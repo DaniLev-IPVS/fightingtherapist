@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { offers, site } from "@/content/site";
+import { site } from "@/content/site";
 import { Container } from "@/components/ui";
-import { programLinks } from "@/lib/products";
+import { activeOffers, programLinks } from "@/lib/products";
 
 const socialLinks = [
   { href: site.social.instagram, label: "Instagram" },
@@ -12,7 +12,7 @@ const socialLinks = [
 ];
 
 export async function Footer() {
-  const programHref = await programLinks();
+  const [programHref, offers] = await Promise.all([programLinks(), activeOffers()]);
   return (
     <footer className="bg-ink pb-28 pt-16 text-mist md:pb-12">
       <Container className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">

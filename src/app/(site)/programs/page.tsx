@@ -1,17 +1,17 @@
 import Image from "next/image";
 import Link from "next/link";
-import { offers, seo } from "@/content/site";
+import { seo } from "@/content/site";
 import { PageHero } from "@/components/page-hero";
 import { OfferBlock } from "@/components/programs";
 import { TalkCta } from "@/components/sections";
 import { Arrow, Container } from "@/components/ui";
-import { formatPrice, kindLabel, listPublishedProducts, salesPath } from "@/lib/products";
+import { activeOffers, formatPrice, kindLabel, listPublishedProducts, salesPath } from "@/lib/products";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({ path: "/programs", ...seo.programs });
 
 export default async function ProgramsPage() {
-  const products = await listPublishedProducts();
+  const [products, offers] = await Promise.all([listPublishedProducts(), activeOffers()]);
   const coachingByGoal = new Map(products.filter((p) => p.kind === "coaching").map((p) => [p.goal as string, p]));
   const guides = products.filter((p) => p.kind !== "coaching");
   return (

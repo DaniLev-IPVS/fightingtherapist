@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-svh bg-off-white md:grid md:grid-cols-[220px_minmax(0,1fr)]">
-      <aside className="flex items-center justify-between gap-4 bg-charcoal px-5 py-4 text-off-white md:sticky md:top-0 md:h-svh md:flex-col md:items-stretch md:justify-start md:gap-8 md:py-7">
+      <aside className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 bg-charcoal px-5 py-4 text-off-white md:sticky md:top-0 md:h-svh md:flex-col md:flex-nowrap md:items-stretch md:justify-start md:gap-8 md:py-7">
         <Link href="/admin" className="shrink-0">
           <Image src="/images/logo-light.png" alt="The Fighting Therapist admin" width={347} height={243} className="h-auto w-[64px] md:w-[96px]" />
         </Link>

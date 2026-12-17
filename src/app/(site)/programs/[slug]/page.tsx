@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { getPublishedProduct, listPublishedProducts, salesPath } from "@/lib/products";
+import { getPublishedProduct, listPublishedProducts, offOrMissing, salesPath } from "@/lib/products";
 import { JsonLd } from "@/components/json-ld";
 import { OfferPageFallback, SalesPage } from "@/components/offer-pages";
 import { breadcrumbJsonLd, pageMetadata, productJsonLd } from "@/lib/seo";
@@ -13,8 +12,8 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/programs/[slug]">): Promise<Metadata> {
-  const product = await getPublishedProduct((await params).slug);
-  if (!product) notFound();
+  const { slug } = await params;
+  const product = (await getPublishedProduct(slug)) ?? (await offOrMissing(slug));
   const { headline, subheadline } = product.sales_page;
   return pageMetadata({
     path: salesPath(product.slug),
@@ -34,8 +33,8 @@ export default function SalesRoute({ params }: PageProps<"/programs/[slug]">) {
 }
 
 async function Content({ params }: Pick<PageProps<"/programs/[slug]">, "params">) {
-  const product = await getPublishedProduct((await params).slug);
-  if (!product) notFound();
+  const { slug } = await params;
+  const product = (await getPublishedProduct(slug)) ?? (await offOrMissing(slug));
   const trail = [
     { name: "Home", path: "/" },
     { name: "Programs", path: "/programs" },

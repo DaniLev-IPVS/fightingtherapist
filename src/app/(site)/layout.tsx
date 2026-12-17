@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+import { Analytics } from "@/components/analytics";
 import { AttributionCapture } from "@/components/attribution-capture";
 import { ScrollEffects } from "@/components/scroll-effects";
 import { JsonLd } from "@/components/json-ld";
@@ -19,7 +21,11 @@ export default function SiteLayout({ children }: Readonly<{ children: React.Reac
       <Header />
       <main id="main">{children}</main>
       <Footer />
-      <StickyCta />
+      {/* Reads the page address, which a brand-new offer page doesn't have while it's being built. */}
+      <Suspense fallback={null}>
+        <StickyCta />
+        <Analytics />
+      </Suspense>
       <AttributionCapture />
       <ScrollEffects />
       <JsonLd data={siteGraph} />

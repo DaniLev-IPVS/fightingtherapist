@@ -1,4 +1,6 @@
 /** Shared lead shape and validation for the form and the API route. */
+import type { Lang } from "@/content/questionnaire";
+import { checkAnswers, isLang, type AnswerInput } from "@/lib/questionnaire";
 
 export const GOALS = [
   { value: "rehab", label: "Rehab an injury" },
@@ -19,11 +21,14 @@ export type LeadInput = {
   message?: string;
   offer?: string;
   pageType?: "home" | "contact" | "programs" | "sales" | "landing" | "other";
+  /** The advanced form only: the coaching application in src/content/questionnaire.ts, and the language it was filled in. */
+  answers?: AnswerInput;
+  lang?: Lang;
   attribution?: unknown;
   company?: string; // honeypot, must stay empty
 };
 
-export type LeadErrors = Partial<Record<"name" | "email" | "phone" | "goal" | "message", string>>;
+export type LeadErrors = Partial<Record<"name" | "email" | "phone" | "goal" | "message", string>> & { answers?: Record<string, string> };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
@@ -38,5 +43,10 @@ export function validateLead(input: Partial<LeadInput>): LeadErrors {
   if (phone && !/^[+()\-.\s\d]{7,25}$/.test(phone)) errors.phone = "Enter a phone number with digits only.";
   if (!GOALS.some((g) => g.value === input.goal)) errors.goal = "Pick what you need help with.";
   if ((input.message ?? "").length > 2000) errors.message = "Keep your message under 2,000 characters.";
+  // Basic forms send no answers at all.
+  if (input.answers) {
+    const answers = checkAnswers(input.answers, isLang(input.lang) ? input.lang : "en").errors;
+    if (Object.keys(answers).length) errors.answers = answers;
+  }
   return errors;
 }

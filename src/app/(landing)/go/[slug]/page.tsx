@@ -1,7 +1,6 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
-import { getPublishedProduct, landingPath, listPublishedProducts } from "@/lib/products";
+import { getPublishedProduct, landingPath, listPublishedProducts, offOrMissing } from "@/lib/products";
 import { OfferPageFallback, LandingPage } from "@/components/offer-pages";
 import { pageMetadata } from "@/lib/seo";
 
@@ -11,8 +10,8 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: PageProps<"/go/[slug]">): Promise<Metadata> {
-  const product = await getPublishedProduct((await params).slug);
-  if (!product) notFound();
+  const { slug } = await params;
+  const product = (await getPublishedProduct(slug)) ?? (await offOrMissing(slug));
   const l = product.landing_page;
   return {
     ...pageMetadata({
@@ -35,7 +34,7 @@ export default function LandingRoute({ params }: PageProps<"/go/[slug]">) {
 }
 
 async function Content({ params }: Pick<PageProps<"/go/[slug]">, "params">) {
-  const product = await getPublishedProduct((await params).slug);
-  if (!product) notFound();
+  const { slug } = await params;
+  const product = (await getPublishedProduct(slug)) ?? (await offOrMissing(slug));
   return <LandingPage product={product} />;
 }

@@ -1,16 +1,17 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { LANDING_FIELDS, SALES_FIELDS, getProduct, landingPath, salesPath } from "@/lib/products";
+import { LANDING_FIELDS, SALES_FIELDS, getProduct, hasAdvancedForm, landingPath, salesPath } from "@/lib/products";
 import { deleteProduct } from "@/app/admin/actions";
 import { PageHeader, btnDanger } from "@/components/admin/ui";
-import { PageLink } from "@/components/admin/copy-link";
+import { listCategories } from "@/lib/tracking";
+import { PageLinks } from "@/components/admin/copy-link";
 import { ProductForm } from "@/components/admin/product-form";
 
 export const metadata = { title: "Edit product" };
 
 export default async function EditProductPage({ params, searchParams }: PageProps<"/admin/products/[id]">) {
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const product = await getProduct(id);
+  const [product, categories] = await Promise.all([getProduct(id), listCategories()]);
   if (!product) notFound();
 
   return (
@@ -27,14 +28,11 @@ export default async function EditProductPage({ params, searchParams }: PageProp
               <a href={landingPath(product.slug)} target="_blank" rel="noopener noreferrer" className="text-blue hover:underline">landing page</a>.
             </>
           ) : (
-            "Draft: the pages stay hidden until you publish."
+            "Off: its pages are hidden until you switch it on."
           )
         }
         actions={
-          <>
-            <PageLink path={salesPath(product.slug)} label="Sales page" live={product.status === "published"} />
-            <PageLink path={landingPath(product.slug)} label="Landing page" live={product.status === "published"} />
-          </>
+          <PageLinks slug={product.slug} title={product.title} categories={categories.filter((c) => !c.archived_at)} live={product.status === "published"} advanced={hasAdvancedForm(product)} />
         }
       />
       <ProductForm product={product} salesFields={SALES_FIELDS} landingFields={LANDING_FIELDS} saved={sp.saved === "1"} />

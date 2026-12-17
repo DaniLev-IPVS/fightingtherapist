@@ -1,5 +1,7 @@
 import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
+import { notFound, redirect } from "next/navigation";
+import { offers, type Offer } from "@/content/site";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
 
@@ -36,10 +38,35 @@ export async function listPublishedProducts(): Promise<PublicProduct[]> {
   }
 }
 
-/** Where each coaching offer's links go: its sales page, or its block on /programs while it has none. */
+/** The offer that covers a goal while its own offer is switched off. Strength & Transformation is training and nutrition. */
+const COVERED_BY: Record<string, string> = { training: "nutrition", group: "nutrition" };
+
+/** Where each coaching offer's links go: its sales page, the offer that covers it while it's off, or /programs. */
 export async function programLinks(): Promise<(goal: string) => string> {
   const pages = new Map((await listPublishedProducts()).filter((p) => p.kind === "coaching").map((p) => [p.goal as string, salesPath(p.slug)]));
-  return (goal) => pages.get(goal) ?? `/programs#${goal}`;
+  return (goal) => pages.get(goal) ?? pages.get(COVERED_BY[goal]) ?? "/programs";
+}
+
+/** The offers from site.ts that are switched on, so ones that are off aren't advertised. All of them if the database is down. */
+export async function activeOffers(): Promise<Offer[]> {
+  const on = new Set((await listPublishedProducts()).filter((p) => p.kind === "coaching").map((p) => p.goal as string));
+  const active = offers.filter((o) => on.has(o.key));
+  return active.length ? active : offers;
+}
+
+/** For a page whose offer isn't on: people with an old link to one that's off go to /programs, anything else is a 404. */
+export async function offOrMissing(slug: string): Promise<never> {
+  if (await isSwitchedOff(slug)) redirect("/programs");
+  notFound();
+}
+
+async function isSwitchedOff(slug: string) {
+  "use cache";
+  cacheTag("products");
+  cacheLife("hours");
+  if (!/^[a-z0-9-]{1,80}$/.test(slug)) return false;
+  const rows = await db()`select 1 from products where slug = ${slug} and status <> 'published'`;
+  return rows.length > 0;
 }
 
 /** Server only, for the free-download form: the file link of a published free product. */
@@ -89,6 +116,12 @@ export async function updateProduct(id: string, p: ProductInput) {
       sales_page = ${JSON.stringify(p.sales_page)}, landing_page = ${JSON.stringify(p.landing_page)},
       file_url = ${p.file_url}, updated_at = now()
     where id = ${id}`;
+}
+
+/** The dashboard's on/off switch. Off hides both the sales and the landing page. */
+export async function setProductStatus(id: string, status: Product["status"]) {
+  await requireAdmin();
+  await db()`update products set status = ${status}, updated_at = now() where id = ${id}`;
 }
 
 export async function removeProduct(id: string) {
