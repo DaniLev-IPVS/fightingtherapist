@@ -1,14 +1,11 @@
-import type { Metadata } from "next";
-import { googleRating, site, wallReviews } from "@/content/site";
+import { googleRating, seo, site, wallReviews } from "@/content/site";
 import { PageHero } from "@/components/page-hero";
 import { StatsRow, TalkCta } from "@/components/sections";
 import { ReviewWall } from "@/components/review-wall";
 import { Container, Stars } from "@/components/ui";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Results",
-  description: "Rehab comebacks, weight cuts, titles and transformations. 69 Google reviews, all 5 stars.",
-};
+export const metadata = pageMetadata({ path: "/results", ...seo.results });
 
 export default function ResultsPage() {
   return (

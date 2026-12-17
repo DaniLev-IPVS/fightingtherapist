@@ -68,6 +68,7 @@ export function Header() {
           </span>
           <Link
             href="/admin/login"
+            rel="nofollow"
             className="inline-flex h-11 items-center gap-2 rounded-[4px] border border-white/20 px-3 font-mono text-[12px] uppercase tracking-[0.12em] text-mist transition-colors hover:border-white hover:text-white"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" aria-hidden="true">

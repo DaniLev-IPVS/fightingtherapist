@@ -1,8 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPublishedProduct, listPublishedProducts } from "@/lib/products";
+import { getPublishedProduct, landingPath, listPublishedProducts } from "@/lib/products";
 import { OfferPageFallback, LandingPage } from "@/components/offer-pages";
+import { pageMetadata } from "@/lib/seo";
 
 export async function generateStaticParams() {
   const products = await listPublishedProducts();
@@ -14,10 +15,13 @@ export async function generateMetadata({ params }: PageProps<"/go/[slug]">): Pro
   if (!product) notFound();
   const l = product.landing_page;
   return {
-    title: product.title,
-    description: l.subheadline || product.summary || undefined,
+    ...pageMetadata({
+      path: landingPath(product.slug),
+      title: product.title,
+      description: l.subheadline || product.summary || undefined,
+      share: { title: l.headline || product.sales_page.headline, image: product.image, imageAlt: product.title },
+    }),
     // Ad and bio traffic only: the sales page is the one search engines should find.
-    alternates: { canonical: `/programs/${product.slug}` },
     robots: { index: false, follow: true },
   };
 }

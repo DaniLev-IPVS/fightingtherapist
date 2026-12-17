@@ -83,7 +83,7 @@ export type Product = {
 export type ProductInput = Omit<Product, "id" | "created_at" | "updated_at" | "sort_order">;
 
 /** Public product shape: never includes the file link, which only free sign-ups receive. */
-export type PublicProduct = Omit<Product, "file_url" | "created_at" | "updated_at"> & { has_file: boolean };
+export type PublicProduct = Omit<Product, "file_url" | "created_at"> & { has_file: boolean };
 
 export const salesPath = (slug: string) => `/programs/${slug}`;
 export const landingPath = (slug: string) => `/go/${slug}`;

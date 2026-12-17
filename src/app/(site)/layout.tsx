@@ -2,7 +2,9 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { AttributionCapture } from "@/components/attribution-capture";
 import { ScrollEffects } from "@/components/scroll-effects";
+import { JsonLd } from "@/components/json-ld";
 import { StickyCta } from "@/components/sticky-cta";
+import { siteGraph } from "@/lib/seo";
 
 /** Public site chrome. The admin lives outside this group and has its own layout. */
 export default function SiteLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -20,6 +22,7 @@ export default function SiteLayout({ children }: Readonly<{ children: React.Reac
       <StickyCta />
       <AttributionCapture />
       <ScrollEffects />
+      <JsonLd data={siteGraph} />
     </>
   );
 }

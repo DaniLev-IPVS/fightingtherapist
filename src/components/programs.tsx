@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { offers, type Offer } from "@/content/site";
 import { Arrow, Button, Container, SectionHeading, cn } from "@/components/ui";
+import { programLinks } from "@/lib/products";
 
 const steps = ["Pick your program", "Get a plan built for you", "Train with weekly check-ins"];
 
@@ -9,7 +10,8 @@ const steps = ["Pick your program", "Get a plan built for you", "Train with week
  * Homepage programs: a bento of big image cards, with the three steps folded
  * into the header so "how it works" isn't a separate section.
  */
-export function ProgramShelf() {
+export async function ProgramShelf() {
+  const programHref = await programLinks();
   const [lead, ...rest] = offers;
   return (
     <section className="bg-off-white py-20 sm:py-28">
@@ -26,9 +28,9 @@ export function ProgramShelf() {
           </ol>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 lg:h-[680px] lg:grid-cols-4 lg:grid-rows-2">
-          <ProgramTile offer={lead} large className="sm:col-span-2 lg:row-span-2" />
+          <ProgramTile offer={lead} href={programHref(lead.key)} large className="sm:col-span-2 lg:row-span-2" />
           {rest.map((o) => (
-            <ProgramTile key={o.key} offer={o} />
+            <ProgramTile key={o.key} offer={o} href={programHref(o.key)} />
           ))}
         </div>
       </Container>
@@ -36,10 +38,10 @@ export function ProgramShelf() {
   );
 }
 
-function ProgramTile({ offer, large = false, className }: { offer: Offer; large?: boolean; className?: string }) {
+function ProgramTile({ offer, href, large = false, className }: { offer: Offer; href: string; large?: boolean; className?: string }) {
   return (
     <Link
-      href={`/programs#${offer.key}`}
+      href={href}
       data-tilt
       className={cn("group relative flex min-h-[320px] overflow-hidden rounded-[6px] bg-charcoal text-off-white", large && "min-h-[440px]", className)}
     >

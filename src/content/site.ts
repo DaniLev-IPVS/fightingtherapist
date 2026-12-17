@@ -25,6 +25,37 @@ export const site = {
     "Fight-tested rehab, training and nutrition coaching from Zack Benbouchta, a CAT(C) athletic therapist and fighter with 50+ fights. Online, wherever you train.",
 };
 
+/** Search results and link previews, page by page. Titles get " | The Fighting Therapist" added, except the homepage. */
+export const seo = {
+  /** 1200x630 preview shown when a link is shared. It has the review count written on it: remake it when that changes. */
+  image: {
+    url: "/images/share/fighting-therapist.jpg",
+    width: 1200,
+    height: 630,
+    alt: "Zack Benbouchta, CAT(C) athletic therapist: online rehab, training and nutrition coaching",
+  },
+  home: { title: "The Fighting Therapist | Online Rehab, Training and Nutrition", description: site.description },
+  programs: {
+    title: "Online Coaching Programs",
+    description:
+      "Online rehab coaching, 1:1 training, nutrition coaching, fight camp weight cuts and a 10-week group program with Zack Benbouchta.",
+  },
+  results: {
+    title: "Client Results and Reviews",
+    description:
+      "What clients say about working with Zack Benbouchta: injuries recovered, weight lost and titles won. 5.0 from 69 Google reviews.",
+  },
+  about: {
+    title: "Zack Benbouchta, Athletic Therapist",
+    description:
+      "Zakaria “Zack” Benbouchta is a CAT(C) certified athletic therapist and fighter with 50+ amateur and pro fights, including Karate Combat.",
+  },
+  contact: {
+    title: "Contact Zack Benbouchta",
+    description: "Tell Zack about your injury or goal. He replies to every message himself, usually within 24 hours.",
+  },
+};
+
 export const stats = [
   { value: "10+", label: "Years in practice" },
   { value: "100+", label: "Clients coached" },
@@ -710,7 +741,7 @@ export const press = [
   {
     outlet: "Global News",
     title: "Montreal fighter Zakaria Benbouchta on his career and his quest to fight for Canada",
-    href: "https://globalnews.ca/video/3805307/",
+    href: "https://globalnews.ca/video/3805307/montreal-boxer-vies-to-fight-for-canada/",
     image: "/images/zack/fight-flags.jpg",
     kind: "Watch the segment",
   },

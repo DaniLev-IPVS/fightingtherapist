@@ -4,12 +4,13 @@ import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
 
 export * from "./product-options";
+import { salesPath } from "./product-options";
 import type { Product, ProductInput, PublicProduct } from "./product-options";
 
 /* ── Public reads (cached, refreshed when the dashboard saves) ── */
 
 const PUBLIC_COLUMNS = `id, slug, title, kind, close, goal, access, price_cents, currency, price_note, status, summary,
-  image, sales_page, landing_page, sort_order, (file_url is not null) as has_file`;
+  image, sales_page, landing_page, sort_order, updated_at, (file_url is not null) as has_file`;
 
 export async function getPublishedProduct(slug: string): Promise<PublicProduct | null> {
   "use cache";
@@ -33,6 +34,12 @@ export async function listPublishedProducts(): Promise<PublicProduct[]> {
     console.error("[products] list failed", error);
     return [];
   }
+}
+
+/** Where each coaching offer's links go: its sales page, or its block on /programs while it has none. */
+export async function programLinks(): Promise<(goal: string) => string> {
+  const pages = new Map((await listPublishedProducts()).filter((p) => p.kind === "coaching").map((p) => [p.goal as string, salesPath(p.slug)]));
+  return (goal) => pages.get(goal) ?? `/programs#${goal}`;
 }
 
 /** Server only, for the free-download form: the file link of a published free product. */

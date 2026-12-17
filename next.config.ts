@@ -34,8 +34,16 @@ const parked: Record<string, string> = {
 const toRedirects = (map: Record<string, string>, permanent: boolean) =>
   Object.entries(map).map(([source, destination]) => ({ source, destination, permanent }));
 
+/** One address for the site: the www and vercel.app copies go to fightingtherapist.com. */
+const oneHost = ["www\\.fightingtherapist\\.com", "fightingtherapist\\.vercel\\.app"].map((host) => ({
+  source: "/:path((?!api/|_next/).*)",
+  has: [{ type: "host" as const, value: host }],
+  destination: "https://fightingtherapist.com/:path",
+  permanent: true,
+}));
+
 const nextConfig: NextConfig = {
-  redirects: async () => [...toRedirects(moved, true), ...toRedirects(parked, false)],
+  redirects: async () => [...oneHost, ...toRedirects(moved, true), ...toRedirects(parked, false)],
   cacheComponents: true,
   partialPrefetching: true,
   images: {

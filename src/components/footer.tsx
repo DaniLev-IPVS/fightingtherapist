@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { offers, site } from "@/content/site";
 import { Container } from "@/components/ui";
+import { programLinks } from "@/lib/products";
 
 const socialLinks = [
   { href: site.social.instagram, label: "Instagram" },
@@ -10,7 +11,8 @@ const socialLinks = [
   { href: site.social.linkedin, label: "LinkedIn" },
 ];
 
-export function Footer() {
+export async function Footer() {
+  const programHref = await programLinks();
   return (
     <footer className="bg-ink pb-28 pt-16 text-mist md:pb-12">
       <Container className="grid gap-12 md:grid-cols-[1.4fr_1fr_1fr_1.2fr]">
@@ -24,7 +26,7 @@ export function Footer() {
         <div className="flex flex-col gap-3">
           <p className="eyebrow text-blue-pale">Programs</p>
           {offers.map((o) => (
-            <Link key={o.key} href={`/programs#${o.key}`} className="text-[15px] hover:text-white">
+            <Link key={o.key} href={programHref(o.key)} className="text-[15px] hover:text-white">
               {o.name}
             </Link>
           ))}

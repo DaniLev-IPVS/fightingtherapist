@@ -1,18 +1,14 @@
-import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { offers } from "@/content/site";
+import { offers, seo } from "@/content/site";
 import { PageHero } from "@/components/page-hero";
 import { OfferBlock } from "@/components/programs";
 import { TalkCta } from "@/components/sections";
 import { Arrow, Container } from "@/components/ui";
 import { formatPrice, kindLabel, listPublishedProducts, salesPath } from "@/lib/products";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Programs",
-  description:
-    "Online rehab coaching, 1:1 training, nutrition coaching, fight camp weight cuts and a 10-week group program with Zack Benbouchta.",
-};
+export const metadata = pageMetadata({ path: "/programs", ...seo.programs });
 
 export default async function ProgramsPage() {
   const products = await listPublishedProducts();

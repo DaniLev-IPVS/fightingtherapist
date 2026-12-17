@@ -12,6 +12,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const products = await listPublishedProducts();
   return [
     ...pages,
-    ...products.map((p) => ({ url: `${site.url}${salesPath(p.slug)}`, changeFrequency: "monthly" as const, priority: 0.7 })),
+    ...products.map((p) => ({ url: `${site.url}${salesPath(p.slug)}`, lastModified: p.updated_at, changeFrequency: "monthly" as const, priority: 0.7 })),
   ];
 }

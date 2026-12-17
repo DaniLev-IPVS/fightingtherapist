@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Saira_Condensed, Source_Sans_3, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
-import { site } from "@/content/site";
+import { seo, site } from "@/content/site";
 
 const saira = Saira_Condensed({
   subsets: ["latin"],
@@ -25,17 +25,17 @@ const jetbrains = JetBrains_Mono({
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "The Fighting Therapist | Fight-tested rehab, training and nutrition",
+    default: seo.home.title,
     template: "%s | The Fighting Therapist",
   },
   description: site.description,
   openGraph: {
     type: "website",
     siteName: site.name,
-    images: [{ url: "/images/hero/zack-studio.jpg", width: 2000, height: 857, alt: "Zack Benbouchta, The Fighting Therapist" }],
+    locale: "en_CA",
+    images: [seo.image],
   },
   twitter: { card: "summary_large_image" },
-  icons: { icon: "/favicon.ico" },
 };
 
 export const viewport: Viewport = {
@@ -43,28 +43,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-const jsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: site.person,
-  alternateName: "Zack Benbouchta",
-  jobTitle: "Certified Athletic Therapist and fighter",
-  url: site.url,
-  email: site.email,
-  sameAs: Object.values(site.social),
-  worksFor: { "@type": "Organization", name: site.name, url: site.url },
-};
-
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={`${saira.variable} ${source.variable} ${jetbrains.variable}`}>
-      <body>
-        {children}
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
-        />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

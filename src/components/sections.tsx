@@ -18,6 +18,7 @@ import { Scroller } from "@/components/scroller";
 import { HeroShow, type HeroCard } from "@/components/hero-show";
 import { CountUp } from "@/components/count-up";
 import { ReviewWall } from "@/components/review-wall";
+import { programLinks } from "@/lib/products";
 
 /* ───────────────────────── Hero ───────────────────────── */
 
@@ -38,7 +39,7 @@ const SLIDES = [
 const slideImg =
   "absolute inset-x-0 top-0 h-[78svh] w-full object-cover [mask-image:linear-gradient(to_bottom,#000_70%,transparent)] md:h-[100svh] md:[mask-image:linear-gradient(to_bottom,#000_78%,transparent)]";
 
-export function Hero() {
+export async function Hero() {
   // Art direction: the wide studio shot from md up, the matching portrait on phones (the wide one goes soft there).
   const {
     props: { srcSet: wideSrcSet },
@@ -72,11 +73,12 @@ export function Hero() {
     </picture>,
   ];
 
+  const programHref = await programLinks();
   const cards: HeroCard[] = serviceCards.map((c) => ({
     key: c.key,
     label: c.label,
     title: c.title,
-    href: `/programs#${c.key}`,
+    href: programHref(c.key),
     // The card shows the same picture as its hero slide, cropped to the people on the right.
     image: SLIDES.find((s) => s.key === c.key)?.src ?? c.images[0].src,
     alt: SLIDES.find((s) => s.key === c.key)?.alt ?? c.images[0].alt,
@@ -139,7 +141,8 @@ export function Testimonials() {
 /* ───────────────────────── What brings you here ───────────────────────── */
 
 /** Full-width image panels. On desktop the hovered (or focused) panel opens wide. */
-export function Goals() {
+export async function Goals() {
+  const programHref = await programLinks();
   return (
     <section className="bg-charcoal py-20 text-off-white sm:py-28">
       <Container className="flex flex-col gap-10">
@@ -148,7 +151,7 @@ export function Goals() {
           {goals.map((g) => (
             <Link
               key={g.key}
-              href={`/programs#${g.key}`}
+              href={programHref(g.key)}
               data-glow
               className="goal-panel group/panel relative flex h-[340px] overflow-hidden rounded-[6px] bg-charcoal-2 md:h-auto"
             >

@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { Button, Container } from "@/components/ui";
 import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
+
+export const metadata: Metadata = { title: "Page not found" };
 
 export default function NotFound() {
   return (

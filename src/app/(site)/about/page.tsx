@@ -1,14 +1,12 @@
-import type { Metadata } from "next";
 import Image from "next/image";
+import { seo } from "@/content/site";
 import { PageHero } from "@/components/page-hero";
 import { Press, StatsRow, TalkCta } from "@/components/sections";
 import { Container, Eyebrow } from "@/components/ui";
+import { JsonLd } from "@/components/json-ld";
+import { pageMetadata, profileJsonLd } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "About Zack",
-  description:
-    "Zakaria “Zack” Benbouchta is a CAT(C) certified athletic therapist and fighter with 50+ amateur and pro fights, including Karate Combat.",
-};
+export const metadata = pageMetadata({ path: "/about", ...seo.about });
 
 const chapters = [
   {
@@ -46,6 +44,7 @@ const chapters = [
 export default function AboutPage() {
   return (
     <>
+      <JsonLd data={profileJsonLd} />
       <PageHero
         eyebrow="About Zack"
         title="He learned the science. Then he lived it."

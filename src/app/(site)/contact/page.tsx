@@ -1,12 +1,9 @@
-import type { Metadata } from "next";
-import { site } from "@/content/site";
+import { seo, site } from "@/content/site";
 import { LeadForm } from "@/components/lead-form";
 import { Container, Eyebrow } from "@/components/ui";
+import { pageMetadata } from "@/lib/seo";
 
-export const metadata: Metadata = {
-  title: "Contact",
-  description: "Tell Zack about your injury or goal. He replies to every message himself, usually within 24 hours.",
-};
+export const metadata = pageMetadata({ path: "/contact", ...seo.contact });
 
 export default function ContactPage() {
   return (

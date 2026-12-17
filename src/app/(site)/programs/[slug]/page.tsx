@@ -1,8 +1,10 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getPublishedProduct, listPublishedProducts } from "@/lib/products";
+import { getPublishedProduct, listPublishedProducts, salesPath } from "@/lib/products";
+import { JsonLd } from "@/components/json-ld";
 import { OfferPageFallback, SalesPage } from "@/components/offer-pages";
+import { breadcrumbJsonLd, pageMetadata, productJsonLd } from "@/lib/seo";
 
 /** Published products are prerendered; new ones render on first visit and are then cached. */
 export async function generateStaticParams() {
@@ -13,13 +15,14 @@ export async function generateStaticParams() {
 export async function generateMetadata({ params }: PageProps<"/programs/[slug]">): Promise<Metadata> {
   const product = await getPublishedProduct((await params).slug);
   if (!product) notFound();
-  const description = product.sales_page.subheadline || product.summary || undefined;
-  return {
+  const { headline, subheadline } = product.sales_page;
+  return pageMetadata({
+    path: salesPath(product.slug),
     title: product.title,
-    description,
-    alternates: { canonical: `/programs/${product.slug}` },
-    openGraph: { title: product.sales_page.headline || product.title, description, images: product.image ? [product.image] : undefined },
-  };
+    // Search gets the plain summary of the offer; link previews get the page's headline.
+    description: product.summary || subheadline || undefined,
+    share: { title: headline, description: subheadline, image: product.image, imageAlt: product.title },
+  });
 }
 
 export default function SalesRoute({ params }: PageProps<"/programs/[slug]">) {
@@ -33,5 +36,16 @@ export default function SalesRoute({ params }: PageProps<"/programs/[slug]">) {
 async function Content({ params }: Pick<PageProps<"/programs/[slug]">, "params">) {
   const product = await getPublishedProduct((await params).slug);
   if (!product) notFound();
-  return <SalesPage product={product} />;
+  const trail = [
+    { name: "Home", path: "/" },
+    { name: "Programs", path: "/programs" },
+    { name: product.title, path: salesPath(product.slug) },
+  ];
+  return (
+    <>
+      <JsonLd data={productJsonLd(product)} />
+      <JsonLd data={breadcrumbJsonLd(trail)} />
+      <SalesPage product={product} />
+    </>
+  );
 }
