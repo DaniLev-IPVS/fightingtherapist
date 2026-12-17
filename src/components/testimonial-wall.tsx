@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { googleRating, resultsByGoal, reviewImages, reviewTagForGoal, site, wallReviews, type WallReview } from "@/content/site";
+import { googleRating, resultsByGoal, reviewImages, reviewTagsForGoal, site, wallReviews, type WallReview } from "@/content/site";
 import { Button, Container, Stars, cn } from "@/components/ui";
 
 /*
@@ -13,7 +13,7 @@ import { Button, Container, Stars, cn } from "@/components/ui";
  * and another client's photo every fourth card.
  */
 function pickReviews(goal: string, count: number, exclude?: string) {
-  const tag = reviewTagForGoal[goal];
+  const tags: string[] = reviewTagsForGoal[goal] ?? [];
   const results = new Set((resultsByGoal[goal] ?? []).map((r) => r.name));
   const usable = wallReviews.filter((r) => r.quote.length >= 80 && r.name !== exclude);
   const score = (r: WallReview) => {
@@ -21,9 +21,9 @@ function pickReviews(goal: string, count: number, exclude?: string) {
     return (img?.photo ? 8 : 0) + (img?.avatar ? 4 : 0) + (results.has(r.name) ? 3 : 0) + (r.featured ? 1 : 0);
   };
   const byScore = (a: WallReview, b: WallReview) => score(b) - score(a);
-  const matching = usable.filter((r) => r.tag === tag).sort(byScore);
-  const photos = usable.filter((r) => r.tag !== tag && reviewImages[r.name]?.photo).sort(byScore);
-  const others = usable.filter((r) => r.tag !== tag && !reviewImages[r.name]?.photo).sort(byScore);
+  const matching = usable.filter((r) => tags.includes(r.tag ?? "")).sort(byScore);
+  const photos = usable.filter((r) => !tags.includes(r.tag ?? "") && reviewImages[r.name]?.photo).sort(byScore);
+  const others = usable.filter((r) => !tags.includes(r.tag ?? "") && !reviewImages[r.name]?.photo).sort(byScore);
 
   const list: WallReview[] = [];
   while (list.length < count && (matching.length || photos.length || others.length)) {

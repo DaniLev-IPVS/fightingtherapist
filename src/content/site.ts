@@ -826,12 +826,13 @@ export const offerImages: Record<string, { pain: Photo; win: Photo; again: Photo
 };
 
 /** Which review tag each offer goal shows first. */
-export const reviewTagForGoal: Record<string, Review["tag"]> = {
-  rehab: "Rehab",
-  training: "Training",
-  nutrition: "Nutrition",
-  "fight-camp": "Fight camp",
-  group: "Training",
+/** Which reviews belong to an offer. Strength & Transformation (nutrition) covers training and nutrition. */
+export const reviewTagsForGoal: Record<string, Review["tag"][]> = {
+  rehab: ["Rehab"],
+  training: ["Training"],
+  nutrition: ["Training", "Nutrition"],
+  "fight-camp": ["Fight camp"],
+  group: ["Training"],
 };
 
 /**
