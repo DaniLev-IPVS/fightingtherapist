@@ -14,7 +14,7 @@ Next.js 16 (App Router, Cache Components on) + Tailwind v4, deployed on Vercel. 
 - All site facts, offers, reviews and press live in `src/content/site.ts`. Change copy there, not in components.
 - Design tokens are in `src/app/globals.css` (`@theme`): charcoal, logo blue, off-white, steel. No dark-mode switch.
 - Name is "Zakaria Benbouchta", short form "Zack". Credentials: CAT(C), 10+ years, 100+ clients, 50+ fights.
-- Offer page copy (sales/landing): plain sentences to the reader about their real situation. No slogan or tagline lines ("Real clients. Real comebacks."), no repeating the same point across sections. Proof goes high: client results (`resultsByGoal` in `site.ts`) and reviews right under the hero. Never use AI or stock before/after photos as client results; only real ones with permission.
+- Offer page copy (sales/landing): plain sentences to the reader about their real situation. No slogan or tagline lines ("Real clients. Real comebacks."), no repeating the same point across sections. Both pages open the same way (`OfferHero`): massive headline, subheadline, form, then the testimonial wall (`src/components/testimonial-wall.tsx`), so proof stays high. Never use AI or stock before/after photos as client results; only real ones with permission.
 - Review quotes are verbatim excerpts from Google reviews; an ellipsis marks a cut. Never paraphrase inside quote marks.
 - Homepage reviews are the wall in `src/components/review-wall.tsx` (drifting columns, filter chips, click to read in full). It shows `wallReviews` from `site.ts`: the twelve written-up `reviews` plus `moreReviews` (shorter excerpts; headline and tag are optional there).
 - Mouse effects: add `data-tilt` (card leans toward the pointer) or `data-glow` (light follows the pointer) to a `relative` element; `src/components/scroll-effects.tsx` runs them.
@@ -23,6 +23,7 @@ Next.js 16 (App Router, Cache Components on) + Tailwind v4, deployed on Vercel. 
 - Lead pipeline stages, counters and the monthly client goal live in `src/lib/pipeline.ts` (client-safe). The board (`src/components/admin/pipeline-board.tsx`) drags with pointer events so it works on phones (long-press, then drop on a column or the bottom dock). Lead photos are resized in the browser and stored as small JPEG data URLs (`photo`, `photo_thumb`).
 - Admin lives in `src/app/admin` (sign-in, CRM, products). Every data function calls `requireAdmin()` from `src/lib/auth/dal.ts`; `src/proxy.ts` only bounces signed-out visitors.
 - `next/image`: use `preload` (not `priority`); allowed qualities are 75 and 85.
+- Old WordPress URLs redirect from `next.config.ts` (`moved` is permanent; `parked` is temporary, for the blog and French pages that may return). Remove an entry when its real page comes back.
 - English first; French comes after launch, so keep copy in data files.
 
 ## Roadmap (each step confirmed by Daniel before the next)

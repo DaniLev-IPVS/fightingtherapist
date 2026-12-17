@@ -75,16 +75,11 @@ export const serviceCards: {
 ];
 
 /**
- * Homepage hero, one entry per slide: Zack first, then rehab, training and
- * nutrition (same order as serviceCards). Headline = what the visitor gets;
+ * Homepage hero, one entry per slide: rehab first, then training and nutrition
+ * (same order as serviceCards), then Zack. Headline = what the visitor gets;
  * subheadline = why they aren't there yet and what changes.
  */
 export const heroCopy = [
-  {
-    headline: "Fight-tested coaching.",
-    sub: "Get out of pain, get strong, get lean. A plan built around your body and your goal, coached by an athletic therapist who has been in the fight.",
-    cta: { label: "Find your program", href: "/programs" },
-  },
   {
     headline: "Get back to the sport you love.",
     sub: "Most injuries come back because the pain gets treated and the strength around it never gets rebuilt. Your plan fixes both, so you go back stronger than before.",
@@ -99,6 +94,11 @@ export const heroCopy = [
     headline: "Feel good in your body again.",
     sub: "No meal plan you'll quit in two weeks. Food you like, portions that fit your goal, and weekly check-ins that keep the weight off.",
     cta: { label: "See nutrition coaching", href: "/programs/nutrition" },
+  },
+  {
+    headline: "Fight-tested coaching.",
+    sub: "Get out of pain, get strong, get lean. A plan built around your body and your goal, coached by an athletic therapist who has been in the fight.",
+    cta: { label: "Find your program", href: "/programs" },
   },
 ];
 
@@ -802,16 +802,8 @@ export const reviewTagForGoal: Record<string, Review["tag"]> = {
   group: "Training",
 };
 
-/** Reviews for an offer page: matching ones first, topped up with featured reviews. */
-export function reviewsForGoal(goal: string, count = 6) {
-  const tag = reviewTagForGoal[goal];
-  const matching = reviews.filter((r) => r.tag === tag);
-  const rest = reviews.filter((r) => r.tag !== tag).sort((a, b) => Number(!!b.featured) - Number(!!a.featured));
-  return [...matching, ...rest].slice(0, count);
-}
-
 /**
- * Client results shown at the top of offer pages, taken from the Google reviews
+ * Client results that lead the testimonial wall on offer pages, taken from the Google reviews
  * above (numbers only as the reviewer stated them). `photos` takes real
  * before/after pictures once a client has given permission; never use made-up ones.
  */

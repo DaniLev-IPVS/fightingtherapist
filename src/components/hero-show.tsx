@@ -19,7 +19,7 @@ const subscribeMotion = (cb: () => void) => {
 };
 
 /**
- * Homepage hero that cycles full-size through Zack, then each service card's scene.
+ * Homepage hero that cycles full-size through each service card's scene (rehab first), then Zack.
  * The active card lights up with a progress bar; hovering a card (or tapping a
  * segment) shows its slide. A segment bar drives the timing, so pausing on hover
  * resumes exactly where it stopped.
@@ -67,9 +67,9 @@ export function HeroShow({
   // On phones the card row scrolls sideways: bring the active card into view unless the visitor is swiping it.
   useEffect(() => {
     const el = row.current;
-    if (!el || active === 0 || el.scrollWidth <= el.clientWidth + 4) return;
+    if (!el || el.scrollWidth <= el.clientWidth + 4) return;
     if (Date.now() - lastTouch.current < 8000) return;
-    const card = el.children[active - 1] as HTMLElement | undefined;
+    const card = el.children[active] as HTMLElement | undefined;
     if (card) el.scrollTo({ left: card.offsetLeft - el.offsetLeft - 20, behavior: "smooth" });
   }, [active]);
 
@@ -95,7 +95,7 @@ export function HeroShow({
             {eyebrow.map((word, i) => (
               <span key={word} className="contents">
                 {i > 0 && <span aria-hidden="true">·</span>}
-                <span className={cn("transition-colors duration-500", active === i + 1 && "text-white")}>{word}</span>
+                <span className={cn("transition-colors duration-500", active === i && "text-white")}>{word}</span>
               </span>
             ))}
           </p>
@@ -139,7 +139,7 @@ export function HeroShow({
                   key={i}
                   type="button"
                   onClick={() => setActive(i)}
-                  aria-label={`Show ${i === 0 ? "Zack" : cards[i - 1]?.label}`}
+                  aria-label={`Show ${cards[i]?.label ?? "Zack"}`}
                   aria-current={i === active}
                   className="group relative h-6 flex-1"
                 >
@@ -179,17 +179,17 @@ export function HeroShow({
             className="-mx-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-3 md:gap-4 md:overflow-visible md:px-0 [&::-webkit-scrollbar]:hidden"
           >
             {cards.map((card, i) => {
-              const on = active === i + 1;
+              const on = active === i;
               return (
                 <Link
                   key={card.key}
                   href={card.href}
                   onMouseEnter={() => {
                     setHovering(true);
-                    setActive(i + 1);
+                    setActive(i);
                   }}
                   onMouseLeave={() => setHovering(false)}
-                  onFocus={() => setActive(i + 1)}
+                  onFocus={() => setActive(i)}
                   className={cn(
                     "group relative block aspect-[4/5] w-[74%] shrink-0 snap-start overflow-hidden rounded-[8px] bg-charcoal-2 ring-1 transition-[transform,box-shadow] duration-500 md:aspect-[4/3] md:w-auto lg:aspect-[16/11]",
                     on ? "-translate-y-1 shadow-[0_18px_40px_rgba(10,143,214,0.25)] ring-2 ring-blue-bright" : "ring-white/10",

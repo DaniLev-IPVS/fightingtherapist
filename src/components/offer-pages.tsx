@@ -1,12 +1,11 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { offerImages, quoteForGoal, resultsByGoal, reviews as allReviews, reviewsForGoal, site, type ClientResult } from "@/content/site";
+import { offerImages, quoteForGoal, reviews as allReviews } from "@/content/site";
 import { formatPrice, lines, type PublicProduct } from "@/lib/product-options";
 import type { GoalValue } from "@/lib/leads";
 import { LeadForm } from "@/components/lead-form";
-import { Scroller } from "@/components/scroller";
 import { TestimonialWall } from "@/components/testimonial-wall";
-import { ProofBar, ReviewCard, StatsRow } from "@/components/sections";
+import { ProofBar, StatsRow } from "@/components/sections";
 import { Arrow, Button, Container, Eyebrow, Stars, cn } from "@/components/ui";
 
 /*
@@ -103,65 +102,6 @@ export function OfferPageFallback() {
 }
 
 /* ───────────────────────── Proof blocks ───────────────────────── */
-
-/**
- * One-line client testimonial: their own words in quote marks, the result as a
- * chip, then name and stars. Real before/after photos show when we have them.
- */
-function ResultCard({ result, className }: { result: ClientResult; className?: string }) {
-  const pics = result.photos;
-  return (
-    <figure className={cn("relative flex overflow-hidden rounded-[8px] bg-paper text-charcoal shadow-[0_18px_50px_rgba(0,0,0,0.35)]", className)}>
-      {pics && (
-        <div className="grid w-[40%] shrink-0 grid-cols-2 gap-px bg-ink">
-          {(["before", "after"] as const).map((k) => (
-            <div key={k} className="relative">
-              <Image src={pics[k]} alt={`${result.name}, ${k}`} fill sizes="120px" className="object-cover" />
-              <span className="absolute bottom-1.5 left-1.5 rounded-[3px] bg-ink/80 px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white">{k}</span>
-            </div>
-          ))}
-        </div>
-      )}
-      <div className="flex flex-1 flex-col gap-2.5 p-5">
-        <div className="flex items-center justify-between gap-3">
-          <Stars className="text-[13px]" label="5 out of 5 stars" />
-          <span className="rounded-full bg-blue-wash px-2.5 py-1 font-mono text-[11px] uppercase tracking-[0.08em] text-blue">
-            {result.stat} · {result.line}
-          </span>
-        </div>
-        <blockquote className="text-[16px] font-semibold leading-snug">“{result.quote}”</blockquote>
-        <figcaption className="font-mono text-[11px] uppercase tracking-[0.12em] text-steel">{result.name} · Google review</figcaption>
-      </div>
-    </figure>
-  );
-}
-
-/**
- * Reviews straight after the hero: no heading, the people speak for themselves.
- * Clients already featured in the result cards or the big quote are skipped.
- */
-function ReviewsRow({ goal, count = 6, className }: { goal: string; count?: number; className?: string }) {
-  const featured = new Set([...(resultsByGoal[goal] ?? []).map((r) => r.name), quoteForGoal[goal]]);
-  const list = reviewsForGoal(goal, allReviews.length).filter((r) => !featured.has(r.name)).slice(0, count);
-  return (
-    <section aria-label="Client reviews" className={cn("bg-off-white py-12 sm:py-16", className)}>
-      <Container className="flex flex-col gap-6">
-        <a href={site.googleReviewsUrl} target="_blank" rel="noopener noreferrer" className="flex items-center gap-3 self-start text-[15px] text-steel hover:text-charcoal">
-          <span className="display text-[30px] leading-none text-charcoal">5.0</span>
-          <Stars className="text-[15px]" />
-          <span>69 Google reviews · read them all</span>
-        </a>
-        <Scroller label="client reviews">
-          {list.map((r) => (
-            <div key={r.name} className="w-[290px] shrink-0 snap-start sm:w-[360px]">
-              <ReviewCard review={r} />
-            </div>
-          ))}
-        </Scroller>
-      </Container>
-    </section>
-  );
-}
 
 /** A client's own words, large, over a photo of the result. */
 function QuoteBand({ goal, photo }: { goal: string; photo: { src: string; alt: string } }) {
@@ -348,13 +288,46 @@ function Comparison({ rows, left, title, joined }: { rows: [string, string][]; l
   );
 }
 
+/* ───────────────────────── Opening ───────────────────────── */
+
+/** The opening both pages share: a massive headline, the subheadline, then the form. */
+function OfferHero({ product, pageType, headline, subheadline, cta }: { product: PublicProduct; pageType: "sales" | "landing"; headline?: string; subheadline?: string | null; cta: string }) {
+  const s = product.sales_page;
+  return (
+    <section className="relative isolate overflow-hidden bg-charcoal text-off-white">
+      <Photo src={heroImage(product)} alt="" preload sizes="100vw" className="-z-20 object-cover object-[65%_30%] opacity-45" />
+      <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(9,16,28,0.92)_0%,rgba(9,16,28,0.78)_45%,rgba(9,16,28,0.97)_100%)]" />
+      <Container className="flex flex-col items-center pb-16 pt-28 text-center sm:pb-24 sm:pt-36">
+        {s.callout && <p className="eyebrow max-w-[60ch] text-blue-pale">{s.callout}</p>}
+        <h1 className="display mt-5 max-w-[15ch] text-balance text-[56px] leading-[0.86] sm:text-[88px] lg:text-[124px]">{headline || product.title}</h1>
+        {subheadline && <p className="mt-6 max-w-[46ch] text-balance text-[19px] leading-relaxed text-mist sm:text-[23px]">{subheadline}</p>}
+        <ProofLine className="mt-6 justify-center" />
+
+        {/* The sales page has the fixed site header, so the form stops lower there. */}
+        <div
+          id="form"
+          className={cn(
+            "mt-10 w-full max-w-[620px] rounded-[14px] bg-paper p-6 text-left text-charcoal shadow-[0_40px_100px_rgba(0,0,0,0.5)] sm:mt-12 sm:p-9",
+            pageType === "sales" ? "scroll-mt-24" : "scroll-mt-8",
+          )}
+        >
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+            <p className="display text-[32px] leading-none sm:text-[38px]">{product.landing_page.formTitle || s.closeTitle || `Start ${product.title}`}</p>
+            <PriceTag product={product} />
+          </div>
+          <OfferForm product={product} pageType={pageType} tone="light" cta={cta} />
+        </div>
+      </Container>
+    </section>
+  );
+}
+
 /* ───────────────────────── Sales page ───────────────────────── */
 
 export function SalesPage({ product }: { product: PublicProduct }) {
   const s = product.sales_page;
   const cta = s.cta || "Get started";
   const { pain, win, again } = photos(product);
-  const results = resultsByGoal[product.goal] ?? [];
   const problem = lines(s.problem);
   const compare = parseCompare(s.compare);
   const outcomes = parsePairs(s.outcomes);
@@ -363,34 +336,11 @@ export function SalesPage({ product }: { product: PublicProduct }) {
 
   return (
     <>
-      {/* 1. Who it's for and the outcome, with client testimonials beside it */}
-      <section className="relative isolate overflow-hidden bg-charcoal text-off-white">
-        <Photo src={heroImage(product)} alt="" preload sizes="100vw" className="-z-20 object-cover object-[65%_35%] opacity-70" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgba(9,16,28,0.97)_0%,rgba(9,16,28,0.86)_50%,rgba(9,16,28,0.45)_100%)] max-lg:bg-[rgba(9,16,28,0.86)]" />
-        <Container className="grid items-center gap-10 pb-16 pt-28 sm:pb-20 sm:pt-32 lg:min-h-[min(88svh,900px)] lg:grid-cols-[1.1fr_1fr] lg:gap-16 lg:py-28">
-          <div className="flex flex-col gap-5">
-            {s.callout && <p className="eyebrow text-blue-pale">{s.callout}</p>}
-            <h1 className="display max-w-[20ch] text-[40px] leading-[0.95] sm:text-[52px] lg:text-[60px]">{s.headline || product.title}</h1>
-            {(s.subheadline || product.summary) && <p className="max-w-[50ch] text-[18px] leading-relaxed text-mist">{s.subheadline || product.summary}</p>}
-            <div className="flex flex-wrap items-center gap-4 pt-1">
-              <Button href="#start" size="lg">{cta} <Arrow /></Button>
-            </div>
-            <ProofLine />
-          </div>
-          {results.length > 0 && (
-            <div className="flex flex-col gap-4 lg:pl-4">
-              {results.slice(0, 3).map((r, i) => (
-                <ResultCard key={r.name} result={r} className={cn("lg:max-w-[460px]", i % 2 === 1 ? "lg:ml-10" : "lg:mr-10")} />
-              ))}
-            </div>
-          )}
-        </Container>
-      </section>
+      {/* 1. Same opening as the landing page: headline, form, client testimonials */}
+      <OfferHero product={product} pageType="sales" headline={s.headline} subheadline={s.subheadline || product.summary} cta={cta} />
+      <TestimonialWall goal={product.goal} cta={cta} height="short" exclude={quoteForGoal[product.goal]} />
 
-      {/* 2. Reviews, high on the page */}
-      <ReviewsRow goal={product.goal} />
-
-      {/* 3. The problem, in the reader's words */}
+      {/* 2. The problem, in the reader's words */}
       {problem.length > 0 && (
         <section className="bg-paper pb-14 pt-20 sm:pb-16 sm:pt-28">
           <Container className="grid items-center gap-10 lg:grid-cols-[1fr_1.15fr] lg:gap-16">
@@ -411,12 +361,12 @@ export function SalesPage({ product }: { product: PublicProduct }) {
         </section>
       )}
 
-      {/* 4. What's different */}
+      {/* 3. What's different */}
       {compare.length > 0 && (
         <Comparison rows={compare} left={s.compareLeft || "The usual way"} title={s.compareTitle || "What's different about working with Zack"} joined={problem.length > 0} />
       )}
 
-      {/* 5. Benefits */}
+      {/* 4. Benefits */}
       {outcomes.length > 0 && (
         <BenefitList items={outcomes} photo={win} title={s.outcomesTitle || "What you get"}>
           <div>
@@ -425,10 +375,10 @@ export function SalesPage({ product }: { product: PublicProduct }) {
         </BenefitList>
       )}
 
-      {/* 6. A client in their own words */}
+      {/* 5. A client in their own words */}
       <QuoteBand goal={product.goal} photo={again} />
 
-      {/* 7. How it works */}
+      {/* 6. How it works */}
       {steps.length > 0 && (
         <section className="bg-paper py-20 sm:py-28">
           <Container className="flex flex-col gap-12">
@@ -446,7 +396,7 @@ export function SalesPage({ product }: { product: PublicProduct }) {
         </section>
       )}
 
-      {/* 8. What's included */}
+      {/* 7. What's included */}
       {included.length > 0 && (
         <section className="bg-off-white py-20 sm:py-28">
           <Container className="grid gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-16">
@@ -470,10 +420,10 @@ export function SalesPage({ product }: { product: PublicProduct }) {
         </section>
       )}
 
-      {/* 9. Who you'll work with */}
+      {/* 8. Who you'll work with */}
       <CoachBand />
 
-      {/* 10. Close */}
+      {/* 9. Close */}
       <CloseSection product={product} title={s.closeTitle || `Start ${product.title}`} text={s.outcomeAgain} cta={cta} />
       <ProofBar />
     </>
@@ -491,31 +441,10 @@ export function LandingPage({ product }: { product: PublicProduct }) {
   const l = product.landing_page;
   const s = product.sales_page;
   const cta = l.cta || s.cta || "Get started";
-  const subheadline = l.subheadline || s.subheadline;
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-charcoal text-off-white">
-        <Photo src={heroImage(product)} alt="" preload sizes="100vw" className="-z-20 object-cover object-[65%_30%] opacity-45" />
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(9,16,28,0.92)_0%,rgba(9,16,28,0.78)_45%,rgba(9,16,28,0.97)_100%)]" />
-        <Container className="flex flex-col items-center pb-16 pt-28 text-center sm:pb-24 sm:pt-36">
-          {s.callout && <p className="eyebrow max-w-[60ch] text-blue-pale">{s.callout}</p>}
-          <h1 className="display mt-5 max-w-[15ch] text-balance text-[56px] leading-[0.86] sm:text-[88px] lg:text-[124px]">
-            {l.headline || s.headline || product.title}
-          </h1>
-          {subheadline && <p className="mt-6 max-w-[46ch] text-balance text-[19px] leading-relaxed text-mist sm:text-[23px]">{subheadline}</p>}
-          <ProofLine className="mt-6 justify-center" />
-
-          <div id="form" className="mt-10 w-full max-w-[620px] scroll-mt-8 rounded-[14px] bg-paper p-6 text-left text-charcoal shadow-[0_40px_100px_rgba(0,0,0,0.5)] sm:mt-12 sm:p-9">
-            <div className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
-              <p className="display text-[32px] leading-none sm:text-[38px]">{l.formTitle || s.closeTitle || `Start ${product.title}`}</p>
-              <PriceTag product={product} />
-            </div>
-            <OfferForm product={product} pageType="landing" tone="light" cta={cta} />
-          </div>
-        </Container>
-      </section>
-
+      <OfferHero product={product} pageType="landing" headline={l.headline || s.headline} subheadline={l.subheadline || s.subheadline} cta={cta} />
       <TestimonialWall goal={product.goal} cta={cta} />
     </>
   );

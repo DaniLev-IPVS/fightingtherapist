@@ -12,7 +12,6 @@ import {
   site,
   stats,
   wallReviews,
-  type Review,
 } from "@/content/site";
 import { Arrow, Button, Container, Eyebrow, SectionHeading, Stars, cn } from "@/components/ui";
 import { Scroller } from "@/components/scroller";
@@ -56,22 +55,21 @@ export function Hero() {
   });
 
   const backgrounds = [
+    // Rehab is what people land on, so it loads first. Zack's general slide closes the loop.
+    ...SLIDES.map((s, i) => {
+      const { props } = getImageProps({ alt: s.alt, src: s.src, width: 1792, height: 1008, quality: 85, sizes: "100vw", ...(i === 0 && ({ loading: "eager", fetchPriority: "high" } as const)) });
+      // eslint-disable-next-line @next/next/no-img-element -- getImageProps output, same as the Zack slide
+      return <img key={s.key} {...props} alt={s.alt} className={cn(slideImg, s.pos)} />;
+    }),
     <picture key="zack">
       <source media="(min-width: 768px)" srcSet={wideSrcSet} sizes="100vw" />
       <img
         {...imgProps}
         srcSet={portraitSrcSet}
         alt={heroAlt}
-        fetchPriority="high"
-        loading="eager"
         className={cn(slideImg, "object-[50%_0%] md:object-[72%_25%]")}
       />
     </picture>,
-    ...SLIDES.map((s) => {
-      const { props } = getImageProps({ alt: s.alt, src: s.src, width: 1792, height: 1008, quality: 85, sizes: "100vw" });
-      // eslint-disable-next-line @next/next/no-img-element -- getImageProps output, same as the Zack slide
-      return <img key={s.key} {...props} alt={s.alt} className={cn(slideImg, s.pos)} />;
-    }),
   ];
 
   const cards: HeroCard[] = serviceCards.map((c) => ({
@@ -126,44 +124,6 @@ export function ProofBar() {
 }
 
 /* ───────────────────────── Testimonials ───────────────────────── */
-
-export function ReviewCard({
-  review,
-  image,
-  tone = "light",
-  clamp = false,
-}: {
-  review: Review;
-  image?: string;
-  tone?: "light" | "dark";
-  clamp?: boolean;
-}) {
-  const dark = tone === "dark";
-  return (
-    <figure className={cn("flex h-full flex-col overflow-hidden rounded-[6px] border", dark ? "border-line-dark bg-charcoal-2" : "border-line bg-paper")}>
-      {image && (
-        <div className="relative aspect-[16/7] shrink-0 overflow-hidden bg-charcoal">
-          <Image src={image} alt="" fill sizes="360px" className="object-cover" />
-          <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ink/80 to-transparent" />
-          <span className="eyebrow absolute bottom-3 left-4 text-[10.5px] text-blue-pale">{review.tag}</span>
-        </div>
-      )}
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="flex items-center justify-between gap-3">
-          <Stars className="text-[14px]" />
-          {!image && <span className={cn("eyebrow text-[10.5px]", dark ? "text-blue-pale" : "text-blue")}>{review.tag}</span>}
-        </div>
-        <p className={cn("display text-[24px] leading-[0.95]", dark ? "text-off-white" : "text-charcoal")}>{review.headline}</p>
-        <blockquote className={cn("flex-1 text-[15px] leading-relaxed", dark ? "text-mist" : "text-steel", clamp && "line-clamp-5")}>
-          “{review.quote}”
-        </blockquote>
-        <figcaption className={cn("font-mono text-[11.5px] uppercase tracking-[0.12em]", dark ? "text-steel-light" : "text-charcoal")}>
-          {review.name} · Google review
-        </figcaption>
-      </div>
-    </figure>
-  );
-}
 
 /** Homepage reviews: no title, the rating and the clients do the talking. */
 export function Testimonials() {

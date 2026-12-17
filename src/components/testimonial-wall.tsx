@@ -3,19 +3,19 @@ import { googleRating, resultsByGoal, reviewImages, reviewTagForGoal, site, wall
 import { Button, Container, Stars, cn } from "@/components/ui";
 
 /*
- * The landing page's wall of testimonials: about a page and a half of client
- * reviews, each with the client's own picture from Google, fading into a button
- * that takes the reader back up to the form.
+ * The wall of testimonials under the form on the landing and sales pages: client
+ * reviews with the client's own picture from Google, fading into a button that
+ * takes the reader back up to the form.
  */
 
 /**
  * Reviews for an offer: this offer's clients first, the ones with a picture leading,
  * and another client's photo every fourth card.
  */
-function pickReviews(goal: string, count: number) {
+function pickReviews(goal: string, count: number, exclude?: string) {
   const tag = reviewTagForGoal[goal];
   const results = new Set((resultsByGoal[goal] ?? []).map((r) => r.name));
-  const usable = wallReviews.filter((r) => r.quote.length >= 80);
+  const usable = wallReviews.filter((r) => r.quote.length >= 80 && r.name !== exclude);
   const score = (r: WallReview) => {
     const img = reviewImages[r.name];
     return (img?.photo ? 8 : 0) + (img?.avatar ? 4 : 0) + (results.has(r.name) ? 3 : 0) + (r.featured ? 1 : 0);
@@ -96,8 +96,24 @@ function Columns({ reviews, columns, className }: { reviews: WallReview[]; colum
   );
 }
 
-export function TestimonialWall({ goal, cta, formId = "form" }: { goal: string; cta: string; formId?: string }) {
-  const reviews = pickReviews(goal, 21);
+/**
+ * `height`: "tall" is a page and a half (landing page); "short" is one page, for the
+ * sales page, which carries on below. `exclude` skips a client quoted elsewhere on the page.
+ */
+export function TestimonialWall({
+  goal,
+  cta,
+  formId = "form",
+  height = "tall",
+  exclude,
+}: {
+  goal: string;
+  cta: string;
+  formId?: string;
+  height?: "tall" | "short";
+  exclude?: string;
+}) {
+  const reviews = pickReviews(goal, 21, exclude);
   return (
     <section aria-label="Client reviews" className="bg-off-white pt-12 sm:pt-16">
       <Container className="flex flex-col gap-8">
@@ -112,8 +128,8 @@ export function TestimonialWall({ goal, cta, formId = "form" }: { goal: string; 
           <span>{googleRating.count} Google reviews · read them all</span>
         </a>
 
-        {/* About a page and a half of reviews, then a fade into the button. */}
-        <div className="relative max-h-[150svh] overflow-hidden">
+        {/* The reviews are cut off at a set height and fade into the button. */}
+        <div className={cn("relative overflow-hidden", height === "short" ? "max-h-[100svh]" : "max-h-[150svh]")}>
           <Columns reviews={reviews.slice(0, 8)} columns={1} className="grid sm:hidden" />
           <Columns reviews={reviews.slice(0, 14)} columns={2} className="hidden sm:grid lg:hidden" />
           <Columns reviews={reviews} columns={3} className="hidden lg:grid" />
