@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { changePassword, setupPassword, signIn } from "@/app/admin/actions";
+import { PasswordInput } from "./password-input";
 import { Field, btnPrimary, inputClass } from "./ui";
 
 export function LoginForm({ next }: { next?: string }) {
@@ -13,7 +14,7 @@ export function LoginForm({ next }: { next?: string }) {
         <input id="email" name="email" type="email" autoComplete="username" required className={inputClass} />
       </Field>
       <Field label="Password" htmlFor="password">
-        <input id="password" name="password" type="password" autoComplete="current-password" required className={inputClass} />
+        <PasswordInput id="password" name="password" autoComplete="current-password" required />
       </Field>
       {state?.error && (
         <p role="alert" className="text-[14px] text-red-700">
@@ -33,10 +34,10 @@ export function SetupForm({ token }: { token: string }) {
     <form action={action} className="flex flex-col gap-4">
       <input type="hidden" name="token" value={token} />
       <Field label="New password" htmlFor="password" hint="At least 10 characters.">
-        <input id="password" name="password" type="password" autoComplete="new-password" minLength={10} required className={inputClass} />
+        <PasswordInput id="password" name="password" autoComplete="new-password" minLength={10} required />
       </Field>
       <Field label="Type it again" htmlFor="confirm">
-        <input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={10} required className={inputClass} />
+        <PasswordInput id="confirm" name="confirm" autoComplete="new-password" minLength={10} required />
       </Field>
       {state?.error && (
         <p role="alert" className="text-[14px] text-red-700">
@@ -55,10 +56,10 @@ export function ChangePasswordForm() {
   return (
     <form action={action} className="flex flex-col gap-4">
       <Field label="New password" htmlFor="password" hint="At least 10 characters.">
-        <input id="password" name="password" type="password" autoComplete="new-password" minLength={10} required className={inputClass} />
+        <PasswordInput id="password" name="password" autoComplete="new-password" minLength={10} required />
       </Field>
       <Field label="Type it again" htmlFor="confirm">
-        <input id="confirm" name="confirm" type="password" autoComplete="new-password" minLength={10} required className={inputClass} />
+        <PasswordInput id="confirm" name="confirm" autoComplete="new-password" minLength={10} required />
       </Field>
       {state?.error && (
         <p role="alert" className="text-[14px] text-red-700">
