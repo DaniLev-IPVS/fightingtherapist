@@ -1,11 +1,8 @@
 import Link from "next/link";
 import { cantSwitchOn, closeLabel, formatPrice, hasAdvancedForm, kindLabel, listProducts, type Product } from "@/lib/products";
-import { Card, PageHeader, btnGhost, btnPrimary, formatDate } from "@/components/admin/ui";
-import { CopyLink, PageLinks } from "@/components/admin/copy-link";
-import { CopyTracked } from "@/components/admin/tracked-links";
-import { page as interactivePage } from "@/content/interactive";
-import { site } from "@/content/site";
-import { INTERACTIVE_PATH } from "@/lib/interactive";
+import { Card, PageHeader, btnPrimary, formatDate } from "@/components/admin/ui";
+import { PageLinks } from "@/components/admin/copy-link";
+import { InteractiveCard } from "@/components/admin/interactive-card";
 import { listCategories } from "@/lib/tracking";
 import type { Category } from "@/lib/utm";
 import { OnOffSwitch } from "@/components/admin/on-off";
@@ -25,20 +22,7 @@ export default async function ProductsPage() {
         actions={<Link href="/admin/products/new" className={btnPrimary}>Add product</Link>}
       />
 
-      <Card className="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
-        <div className="flex min-w-0 flex-col gap-1">
-          <h2 className="text-[18px] font-bold text-charcoal">{interactivePage.name}</h2>
-          <p className="max-w-[60ch] text-[15px] text-steel">
-            One page for every program that&apos;s on. People pick a program and answer its questions, and each one becomes a lead for that program with all their answers.
-          </p>
-          <p className="break-all font-mono text-[13px] text-charcoal">{site.url}{INTERACTIVE_PATH}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <a href={INTERACTIVE_PATH} target="_blank" rel="noopener noreferrer" className={btnGhost}>Open</a>
-          <CopyLink path={`${site.url}${INTERACTIVE_PATH}`} label="Copy link" />
-          <CopyTracked path={INTERACTIVE_PATH} page={interactivePage.name} categories={categories} label="Copy UTM link" className={btnPrimary} />
-        </div>
-      </Card>
+      <InteractiveCard categories={categories} />
 
       {products.length === 0 ? (
         <Card className="flex flex-col items-start gap-3">
