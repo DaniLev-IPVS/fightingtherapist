@@ -10,6 +10,7 @@ import { formatMoney } from "@/lib/pipeline";
 import { linkVisitors, posthogStatus } from "@/lib/posthog";
 import { hasAdvancedForm, landingApplyPath, landingPath, listProducts, salesApplyPath, salesPath } from "@/lib/products";
 import { listCategories, listLinks, type TrackedLink } from "@/lib/tracking";
+import { INTERACTIVE_PATH } from "@/lib/interactive";
 import { mainPages, pageInfo, rangeFrom, taggedUrl, type Category } from "@/lib/utm";
 
 export const metadata = { title: "UTM links" };
@@ -50,6 +51,7 @@ export default async function UtmLinksPage({ searchParams }: PageProps<"/admin/t
   });
   const picked = shown.find((c) => c.slug === sp.category);
   const groups: PageGroup[] = [
+    { label: "All programs", pages: [{ path: INTERACTIVE_PATH, label: pageInfo(INTERACTIVE_PATH)!.page }] },
     ...products
       .filter((p) => p.status === "published")
       .map((p) => ({
@@ -157,7 +159,7 @@ function CategoryCard({ category: c, links, titles, visitors }: { category: Cate
                     <td className="max-w-[340px] py-3 pr-4">
                       <p className="font-semibold">{name}</p>
                       <p className="text-[14px] text-steel">
-                        {[info?.slug ? info.page : null, l.note].filter(Boolean).join(" · ") || "Main site"}
+                        {[info?.slug ? info.page : null, l.note].filter(Boolean).join(" · ") || (l.path === INTERACTIVE_PATH ? "All programs" : "Main site")}
                       </p>
                       <p className="break-all font-mono text-[12px] text-steel">{l.content}</p>
                       <p className="text-[12.5px] text-steel">

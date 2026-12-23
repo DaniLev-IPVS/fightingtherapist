@@ -1,7 +1,7 @@
 "use client";
 
 import { useActionState, useRef, useState, useTransition } from "react";
-import { GOALS } from "@/lib/leads";
+import { GOALS, programLabel } from "@/lib/leads";
 import { saveLeadDetails, saveLeadPhoto } from "@/app/admin/actions";
 import { Field, btnPrimary, inputClass } from "./ui";
 import { Avatar } from "./pipeline-board";
@@ -129,10 +129,10 @@ export function DetailsForm({ lead }: { lead: Details }) {
         <Field label="Instagram" htmlFor="instagram" error={err.instagram}>
           <input id="instagram" name="instagram" defaultValue={lead.instagram ?? ""} placeholder="handle" className={inputClass} aria-invalid={!!err.instagram} />
         </Field>
-        <Field label="Wants help with" htmlFor="goal" error={err.goal}>
+        <Field label="Program" htmlFor="goal" error={err.goal}>
           <select id="goal" name="goal" defaultValue={lead.goal} className={inputClass}>
             {GOALS.map((g) => (
-              <option key={g.value} value={g.value}>{g.label}</option>
+              <option key={g.value} value={g.value}>{programLabel(g.value)}</option>
             ))}
           </select>
         </Field>

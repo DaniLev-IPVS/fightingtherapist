@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GOALS } from "@/lib/leads";
+import { programLabel } from "@/lib/leads";
 import { listLeads, type ListLead } from "@/lib/crm";
 import { STAGES, STAGE_TONE, formatMoney, isStage, stageOf, todayISO } from "@/lib/pipeline";
 import { SOURCES, sourceLabel } from "@/lib/source";
@@ -10,7 +10,6 @@ import { cn } from "@/components/ui";
 
 export const metadata = { title: "Leads" };
 
-const goalLabel = (v: string) => GOALS.find((g) => g.value === v)?.label ?? v;
 const plural = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"}`;
 const one = (v: string | string[] | undefined) => (typeof v === "string" ? v : undefined);
 
@@ -176,7 +175,7 @@ function List({ leads }: { leads: ListLead[] }) {
                       <Avatar name={l.name} src={l.photo_thumb} className={cn("h-9 w-9 text-[12px]", STAGE_TONE[l.status].bg, STAGE_TONE[l.status].text)} />
                       <div className="min-w-0">
                         <Link href={`/admin/leads/${l.id}`} className="font-semibold text-charcoal hover:text-blue">{l.name}</Link>
-                        <div className="text-[13px] text-steel">{goalLabel(l.goal)}</div>
+                        <div className="text-[13px] text-steel">{programLabel(l.goal)}</div>
                       </div>
                     </div>
                   </td>

@@ -2,6 +2,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
 import { sourceFromTouch, type TouchLike } from "@/lib/source";
+import { checkInteractive } from "@/lib/interactive";
 import type { LeadInput } from "@/lib/leads";
 import { checkAnswers, cleanHandle, isLang, type SavedAnswer } from "@/lib/questionnaire";
 import { isStage, stageOf, type BoardLead, type Counter, type Stage } from "@/lib/pipeline";
@@ -63,7 +64,11 @@ export async function saveLead(input: LeadInput, userAgent: string | null) {
   const attribution = (input.attribution && typeof input.attribution === "object" ? input.attribution : null) as Attribution | null;
   const first = attribution?.first ?? attribution?.last ?? null;
   const source = sourceFromTouch(first);
-  const { answers } = input.answers ? checkAnswers(input.answers, isLang(input.lang) ? input.lang : "en") : { answers: [] };
+  const { answers } = input.interactive
+    ? checkInteractive(input.interactive)
+    : input.answers
+      ? checkAnswers(input.answers, isLang(input.lang) ? input.lang : "en")
+      : { answers: [] };
   const instagram = cleanHandle(answers.find((a) => a.id === "instagram")?.answer) || null;
   const sql = db();
   const rows = await sql`

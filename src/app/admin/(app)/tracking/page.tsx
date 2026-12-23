@@ -53,7 +53,7 @@ export default async function TrackingPage({ searchParams }: PageProps<"/admin/t
           <Title>Which pages brought leads</Title>
           <Bars
             rows={leads.byPage.map((p) => ({
-              label: p.offer ? `${titles.get(p.offer) ?? p.offer}, ${p.page_type} page, ${p.advanced ? "advanced" : "basic"} form` : `${p.page_type[0].toUpperCase()}${p.page_type.slice(1)} page`,
+              label: p.page_type === "interactive" ? `Interactive landing page, ${titles.get(p.offer ?? "") ?? p.offer}` : p.offer ? `${titles.get(p.offer) ?? p.offer}, ${p.page_type} page, ${p.advanced ? "advanced" : "basic"} form` : `${p.page_type[0].toUpperCase()}${p.page_type.slice(1)} page`,
               value: p.leads,
             }))}
             empty="No leads in this range."
@@ -84,16 +84,18 @@ async function Visits({ days, leads }: { days: 7 | 30 | 90; leads: number }) {
   const form = (name: string) => data.forms.find((f) => f.form === name) ?? { started: 0, sent: 0 };
   const basic = form("basic");
   const application = form("application");
+  const interactive = form("interactive");
   const byDay = new Map(data.daily.map((d) => [d.day, d.visitors]));
   const reached = slides(data.steps);
 
   return (
     <>
-      <section aria-label="Visits" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Visits" className="grid grid-cols-2 gap-3 lg:grid-cols-5">
         <Tile label="Visitors" value={num(data.visitors)} sub="Who accepted cookies" />
         <Tile label="Pages viewed" value={num(data.views)} sub={data.visitors ? `${Math.round((data.views / data.visitors) * 10) / 10} per visitor` : undefined} />
         <Tile label="Basic form finished" value={pct(basic.sent, basic.started)} sub={`${num(basic.sent)} of ${num(basic.started)} who started`} />
         <Tile label="Application finished" value={pct(application.sent, application.started)} sub={`${num(application.sent)} of ${num(application.started)} who started`} />
+        <Tile label="Interactive page finished" value={pct(interactive.sent, interactive.started)} sub={`${num(interactive.sent)} of ${num(interactive.started)} who started`} />
       </section>
 
       <section className={panel}>

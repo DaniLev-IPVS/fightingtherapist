@@ -119,7 +119,7 @@ export function NewCategory() {
 }
 
 /** The Copy button on every page link: pick where the link will go and it's tagged, saved and copied. */
-export function CopyTracked({ path, page, categories, className }: { path: string; page: string; categories: Category[]; className?: string }) {
+export function CopyTracked({ path, page, categories, className, label = "Copy" }: { path: string; page: string; categories: Category[]; className?: string; label?: string }) {
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
@@ -139,7 +139,7 @@ export function CopyTracked({ path, page, categories, className }: { path: strin
 
   return (
     <>
-      <button type="button" onClick={show} className={className} aria-label={`Copy a link to the ${page}`}>Copy</button>
+      <button type="button" onClick={show} className={className} aria-label={label === "Copy" ? `Copy a link to the ${page}` : undefined}>{label}</button>
       <dialog
         ref={dialog}
         onClose={() => setOpen(false)}

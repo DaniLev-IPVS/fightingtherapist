@@ -1,6 +1,6 @@
 import type { SavedAnswer } from "@/lib/questionnaire";
 
-/** The coaching application as the lead answered it. */
+/** Every question the lead was asked and their answer: the coaching application or the interactive landing page. */
 export function LeadAnswers({ answers }: { answers: SavedAnswer[] }) {
   return (
     <dl className="flex flex-col gap-4">

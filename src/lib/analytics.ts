@@ -119,7 +119,7 @@ export function stopRecording() {
   client?.stopSessionRecording();
 }
 
-type Form = { form: "basic" | "application"; page_type: string; offer?: string; lang?: string };
+type Form = { form: "basic" | "application" | "interactive"; page_type: string; offer?: string; lang?: string };
 type Events = {
   "form started": Form;
   "application step reached": Form & { step: number; step_id: string };

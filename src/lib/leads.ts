@@ -1,5 +1,6 @@
 /** Shared lead shape and validation for the form and the API route. */
 import type { Lang } from "@/content/questionnaire";
+import { checkInteractive, fieldError, type InteractiveInput } from "@/lib/interactive";
 import { checkAnswers, isLang, type AnswerInput } from "@/lib/questionnaire";
 
 export const GOALS = [
@@ -13,6 +14,10 @@ export const GOALS = [
 
 export type GoalValue = (typeof GOALS)[number]["value"];
 
+/** The program a goal stands for, as named on the site. Goals without a program keep their form label. */
+const PROGRAMS: Partial<Record<GoalValue, string>> = { rehab: "Back to Action", "fight-camp": "Fighter Performance", nutrition: "Strength & Transformation" };
+export const programLabel = (goal: string) => PROGRAMS[goal as GoalValue] ?? GOALS.find((g) => g.value === goal)?.label ?? goal;
+
 export type LeadInput = {
   name: string;
   email: string;
@@ -20,10 +25,12 @@ export type LeadInput = {
   goal: GoalValue;
   message?: string;
   offer?: string;
-  pageType?: "home" | "contact" | "programs" | "sales" | "landing" | "other";
+  pageType?: "home" | "contact" | "programs" | "sales" | "landing" | "interactive" | "other";
   /** The advanced form only: the coaching application in src/content/questionnaire.ts, and the language it was filled in. */
   answers?: AnswerInput;
   lang?: Lang;
+  /** The interactive landing page only: its questions are in src/content/interactive.ts. */
+  interactive?: InteractiveInput;
   attribution?: unknown;
   company?: string; // honeypot, must stay empty
 };
@@ -47,6 +54,13 @@ export function validateLead(input: Partial<LeadInput>): LeadErrors {
   if (input.answers) {
     const answers = checkAnswers(input.answers, isLang(input.lang) ? input.lang : "en").errors;
     if (Object.keys(answers).length) errors.answers = answers;
+  }
+  if (input.interactive) {
+    const answers = checkInteractive(input.interactive).errors;
+    if (Object.keys(answers).length) errors.answers = answers;
+    if (input.interactive.program !== input.goal) errors.goal = "Pick what you need help with.";
+    errors.phone ??= fieldError("phone", phone);
+    if (!errors.phone) delete errors.phone;
   }
   return errors;
 }

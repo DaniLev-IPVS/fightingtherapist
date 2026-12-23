@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { GOALS } from "@/lib/leads";
+import { programLabel } from "@/lib/leads";
 import { getLead, type LeadEvent } from "@/lib/crm";
 import { STAGES, STAGE_TONE, formatMoney, stageLabel, stageOf, todayISO, type Counter } from "@/lib/pipeline";
 import { sourceLabel } from "@/lib/source";
@@ -13,7 +13,6 @@ import { cn } from "@/components/ui";
 
 export const metadata = { title: "Lead" };
 
-const goalLabel = (v: string) => GOALS.find((g) => g.value === v)?.label ?? v;
 const daysSince = (iso: string) => Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000));
 const glassBtn =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-white/15 bg-white/10 px-4 font-mono text-[12px] uppercase tracking-[0.1em] text-white backdrop-blur hover:bg-white/20";
@@ -48,7 +47,7 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
               <StageIcon name={stage.icon} className="h-4 w-4" />
               {stage.label}
             </span>
-            <span>{goalLabel(lead.goal)}</span>
+            <span>{programLabel(lead.goal)}</span>
             <span aria-hidden="true">·</span>
             <span>From {sourceLabel(lead.source)}</span>
             <span aria-hidden="true">·</span>
@@ -116,7 +115,7 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
         <div className="flex flex-col gap-5">
           {lead.answers.length > 0 && (
             <Card className="flex flex-col gap-4 rounded-[14px]">
-              <h2 className="text-[18px] font-bold">Coaching application</h2>
+              <h2 className="text-[18px] font-bold">{lead.page_type === "interactive" ? "Interactive landing page answers" : "Coaching application"}</h2>
               <LeadAnswers answers={lead.answers} />
             </Card>
           )}
@@ -168,7 +167,7 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
               }}
             />
             <p className="text-[13px] text-steel">
-              Form: {lead.page_type}, {lead.answers.length > 0 ? "advanced" : "basic"}
+              Form: {lead.page_type === "interactive" ? "interactive landing page" : `${lead.page_type}, ${lead.answers.length > 0 ? "advanced" : "basic"}`}
               {lead.offer ? ` · ${lead.offer}` : ""}
             </p>
           </Card>

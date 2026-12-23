@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
-import { GOALS } from "@/lib/leads";
+import { programLabel } from "@/lib/leads";
 import { sourceLabel } from "@/lib/source";
 import {
   STAGES,
@@ -20,7 +20,6 @@ import { bumpLead, moveLead } from "@/app/admin/actions";
 import { StageIcon } from "./stage-icons";
 import { cn } from "@/components/ui";
 
-const goalLabel = (v: string) => GOALS.find((g) => g.value === v)?.label ?? v;
 
 type Action =
   | { type: "move"; id: string; stage: Stage }
@@ -414,7 +413,7 @@ function CardBody({
           >
             {lead.name}
           </Link>
-          <p className="truncate text-[12.5px] text-steel">{goalLabel(lead.goal)}</p>
+          <p className="truncate text-[12.5px] text-steel">{programLabel(lead.goal)}</p>
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-steel">

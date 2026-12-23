@@ -1,5 +1,7 @@
 /** Tagged links: the pages, the kinds of places, and how a link is put together. Safe for the browser. */
+import { page as interactivePage } from "@/content/interactive";
 import { site } from "@/content/site";
+import { INTERACTIVE_PATH } from "@/lib/interactive";
 
 export const PLATFORMS = [
   { value: "instagram", label: "Instagram" },
@@ -43,6 +45,7 @@ export type PageInfo = { slug: string | null; page: string; content: string };
 
 /** What a path is, and its part of utm_content. Null for anything that isn't a public page. */
 export function pageInfo(path: string): PageInfo | null {
+  if (path === INTERACTIVE_PATH) return { slug: null, page: interactivePage.name, content: "interactive" };
   if (MAIN_PAGES[path]) return { slug: null, page: MAIN_PAGES[path], content: path === "/" ? "home" : path.slice(1) };
   const m = path.match(/^\/(programs|go)\/([a-z0-9-]{1,80})(\/apply)?$/);
   if (!m) return null;
