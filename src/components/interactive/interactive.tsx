@@ -368,7 +368,8 @@ function Figure({ sex, mode, view, areas, live, onTap }: FigureProps) {
       {mode === "fight-camp" && <Image key={`fight-${sex}`} src={`/interactive/fight-${sex}.jpg`} alt={`${who} athlete in a fighting stance`} fill sizes="(min-width: 900px) 360px, 320px" loading="eager" className="still" />}
       {clip && !calm && (
         <video
-          key={clip}
+          // Its own key: sharing one with the fight photo left that photo on screen in the other programs.
+          key={`clip-${clip}`}
           ref={video}
           src={`/interactive/${clip}.mp4`}
           muted
