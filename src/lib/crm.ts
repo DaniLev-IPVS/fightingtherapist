@@ -82,7 +82,7 @@ export async function saveLead(input: LeadInput, userAgent: string | null): Prom
       ${clip(first?.utm_content, 200)}, ${clip(first?.utm_term, 200)}, ${clip(first?.referrer, 300)},
       ${clip(first?.landing_page, 300)}, ${attribution ? JSON.stringify(attribution) : null}, ${clip(userAgent, 300)}
     )
-    returning id, name, email, phone, goal, message, source`;
+    returning id, name, email, phone, goal, message, source, created_at`;
   const lead = rows[0] as Omit<NewLead, "sourceDetail">;
   const { id } = lead;
   await sql`insert into lead_events (lead_id, type, body) values (${id}, 'created', ${clip(input.message, 2000)})`;

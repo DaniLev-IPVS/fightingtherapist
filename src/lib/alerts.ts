@@ -63,7 +63,7 @@ export async function alertSetup() {
   return { contacts, emailReady: Boolean(process.env.RESEND_API_KEY), smsReady: Boolean(textService()), pushKey: vapid()?.publicKey ?? null };
 }
 
-export type NewLead = { id: string; name: string; email: string; phone: string | null; goal: string; message: string | null; source: string; sourceDetail: string | null };
+export type NewLead = { id: string; name: string; email: string; phone: string | null; goal: string; message: string | null; source: string; sourceDetail: string | null; created_at: string };
 
 type Email = { subject: string; text: string; html: string; replyTo?: string };
 
@@ -111,9 +111,18 @@ async function sendTexts(text: string) {
   if (failed.length) throw new Error(failed.map((f) => String(f.reason)).join(" | "));
 }
 
-/** Short enough to usually be billed as one text. */
+const toronto = (at: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("en-US", { timeZone: "America/Toronto", ...options }).format(new Date(at));
+
+/** The layout Daniel asked for: name, interest, source, then when the lead came in (Toronto time). */
 export const leadText = (lead: NewLead) =>
-  `New lead: ${lead.name.replace(/\s+/g, " ").slice(0, 40)}, ${programLabel(lead.goal)}. From ${sourcePath(lead.source, lead.sourceDetail)}.\n${site.url}/admin/leads/${lead.id}`;
+  [
+    "You have a new Lead!",
+    lead.name.replace(/\s+/g, " "),
+    programLabel(lead.goal),
+    sourcePath(lead.source, lead.sourceDetail),
+    "",
+    `${toronto(lead.created_at, { dateStyle: "medium" })} | ${toronto(lead.created_at, { timeStyle: "short" })}`,
+  ].join("\n");
 
 type Device = { id: string; endpoint: string; p256dh: string; auth: string };
 type Push = { title: string; body: string; url: string; tag: string };
@@ -210,7 +219,7 @@ export async function removeContact(id: string) {
 
 export async function testText() {
   await requireAdmin();
-  await sendTexts("Test: lead alerts work. New leads will be texted to this number.");
+  await sendTexts("This is Fighting Therapist Leads Texts, you will get lead texts from here.");
 }
 
 export type DeviceInput = { endpoint: string; p256dh: string; auth: string };
