@@ -24,7 +24,7 @@ export async function POST(request: Request) {
   try {
     const lead = await saveLead(body as LeadInput, request.headers.get("user-agent"));
     // Runs once the visitor has their answer, so a slow email never holds up the form.
-    after(() => alertNewLead(lead));
+    if (lead) after(() => alertNewLead(lead));
   } catch (error) {
     console.error("[lead] save failed", error);
     return NextResponse.json(

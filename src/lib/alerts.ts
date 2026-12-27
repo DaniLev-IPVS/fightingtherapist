@@ -63,7 +63,7 @@ export async function alertSetup() {
   return { contacts, emailReady: Boolean(process.env.RESEND_API_KEY), smsReady: Boolean(textService()), pushKey: vapid()?.publicKey ?? null };
 }
 
-export type NewLead = { id: string; name: string; email: string; phone: string | null; goal: string; message: string | null; source: string; sourceDetail: string | null; created_at: string };
+export type NewLead = { id: string; name: string; email: string; phone: string | null; goal: string; message: string | null; source: string; sourceDetail: string | null; created_at: string; /** Set when someone who already has a card filled a form again. */ again?: string };
 
 type Email = { subject: string; text: string; html: string; replyTo?: string };
 
@@ -116,7 +116,7 @@ const toronto = (at: string, options: Intl.DateTimeFormatOptions) => new Intl.Da
 /** The layout Daniel asked for: name, interest, source, then when the lead came in (Toronto time). */
 export const leadText = (lead: NewLead) =>
   [
-    "You have a new Lead!",
+    lead.again ? "A lead filled the form again!" : "You have a new Lead!",
     lead.name.replace(/\s+/g, " "),
     programLabel(lead.goal),
     sourcePath(lead.source, lead.sourceDetail),
@@ -171,9 +171,9 @@ export function leadEmail(lead: NewLead): Email {
     .join("");
   return {
     // Names come from a public form, so keep line breaks out of the subject.
-    subject: `New lead: ${lead.name.replace(/\s+/g, " ")}, ${programLabel(lead.goal)}`,
+    subject: `${lead.again ? "Filled the form again" : "New lead"}: ${lead.name.replace(/\s+/g, " ")}, ${programLabel(lead.goal)}`,
     replyTo: lead.email,
-    text: `${lead.name} filled a form on the site.\n\n${rows.map(([l, v]) => `${l}: ${v}`).join("\n")}\n\nOpen the lead: ${link}`,
+    text: `${lead.name} filled a form on the site${lead.again ? " again" : ""}.\n\n${rows.map(([l, v]) => `${l}: ${v}`).join("\n")}\n\nOpen the lead: ${link}`,
     html: `<div style="font-family:Arial,sans-serif;font-size:16px;line-height:1.5;color:#0e1a2b;max-width:560px"><h1 style="font-size:22px;margin:0 0 12px">${escape(lead.name)}</h1><table style="border-collapse:collapse;font-size:16px">${cells}</table><p style="margin:20px 0 0"><a href="${link}" style="display:inline-block;background:#1f5fae;color:#ffffff;text-decoration:none;padding:12px 20px;border-radius:4px;font-weight:bold">Open the lead</a></p></div>`,
   };
 }
@@ -181,13 +181,13 @@ export function leadEmail(lead: NewLead): Email {
 /** Public: runs after a form is saved. A failed alert is logged and never affects the visitor or the other alert. */
 export async function alertNewLead(lead: NewLead) {
   const results = await Promise.allSettled([
-    sendEmail(leadEmail(lead), `lead-${lead.id}`),
+    sendEmail(leadEmail(lead), `lead-${lead.again ?? lead.id}`),
     sendTexts(leadText(lead)),
     (async () => {
       const devices = (await db()`select id, endpoint, p256dh, auth from push_devices`) as Device[];
       if (!devices.length) return;
       await sendPush(devices, {
-        title: `New lead: ${lead.name}`,
+        title: `${lead.again ? "Filled the form again" : "New lead"}: ${lead.name}`,
         body: `${programLabel(lead.goal)}\nFrom ${sourcePath(lead.source, lead.sourceDetail)}`,
         url: `/admin/leads/${lead.id}`,
         tag: lead.id,

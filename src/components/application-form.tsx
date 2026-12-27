@@ -5,6 +5,7 @@ import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEven
 import { errorText, programForGoal, ui, type Lang, type Question } from "@/content/questionnaire";
 import { track } from "@/lib/analytics";
 import { getAttribution } from "@/lib/attribution";
+import { announceSent, useSentElsewhere } from "@/lib/lead-sent";
 import { GOALS, validateLead, type GoalValue, type LeadErrors, type LeadInput } from "@/lib/leads";
 import { checkAnswer, stepsFor, type AnswerInput, type AnswerValue } from "@/lib/questionnaire";
 import { Arrow, cn } from "@/components/ui";
@@ -56,6 +57,7 @@ export function ApplicationForm({ tone = "dark", pageType, offer, goal: offerGoa
   const step = steps[Math.min(index, steps.length - 1)];
   const last = index >= steps.length - 1;
   const sent = status === "sent";
+  useSentElsewhere(offer, () => setStatus("sent"));
   const progress = sent ? 1 : (index + 1) / (steps.length + 1);
   const dark = tone === "dark";
 
@@ -169,6 +171,7 @@ export function ApplicationForm({ tone = "dark", pageType, offer, goal: offerGoa
       const data = (await res.json()) as { ok: boolean; errors?: LeadErrors };
       if (res.ok && data.ok) {
         setStatus("sent");
+        announceSent({ offer });
         track("form sent", { form: "application", page_type: pageType, offer, lang });
         return;
       }

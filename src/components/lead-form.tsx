@@ -3,6 +3,7 @@
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { track } from "@/lib/analytics";
 import { getAttribution } from "@/lib/attribution";
+import { announceSent, useSentElsewhere } from "@/lib/lead-sent";
 import { GOALS, validateLead, type GoalValue, type LeadErrors, type LeadInput } from "@/lib/leads";
 import { cn } from "@/components/ui";
 
@@ -38,6 +39,12 @@ export function LeadForm({
   const [download, setDownload] = useState<string | null>(null);
   const goalRef = useRef<HTMLSelectElement>(null);
   const started = useRef(false);
+
+  const safeLink = (url?: string) => (url?.startsWith("https://") ? url : undefined);
+  useSentElsewhere(offer, (sent) => {
+    if (sent.download) setDownload(sent.download);
+    setStatus("sent");
+  });
 
   /** Counted once, when they first touch a field. */
   function onStart() {
@@ -88,8 +95,10 @@ export function LeadForm({
       });
       const data = (await res.json()) as { ok: boolean; errors?: LeadErrors; download?: string };
       if (res.ok && data.ok) {
-        if (data.download?.startsWith("https://")) setDownload(data.download);
+        const link = safeLink(data.download);
+        if (link) setDownload(link);
         setStatus("sent");
+        announceSent({ offer, download: link });
         track("form sent", { form: "basic", page_type: pageType, offer });
       } else {
         setErrors(data.errors ?? {});

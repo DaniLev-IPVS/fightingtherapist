@@ -144,7 +144,7 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
                   <span className="text-[13px] text-steel">
                     {eventTitle(e)} · {formatDate(e.created_at, true)}
                   </span>
-                  {e.body && e.type !== "update" && <p className="whitespace-pre-wrap text-[15px]">{e.body}</p>}
+                  {e.body && (e.type !== "update" || e.meta?.form) && <p className="whitespace-pre-wrap text-[15px]">{e.body}</p>}
                 </li>
               ))}
             </ol>
@@ -167,6 +167,17 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
                 next_follow_up: lead.next_follow_up,
               }}
             />
+            {lead.other_phones.length + lead.other_emails.length > 0 && (
+              <div className="flex flex-col gap-1 rounded-[8px] bg-off-white p-3 text-[14px]">
+                <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-steel">Secondary contact</p>
+                {lead.other_phones.map((p) => (
+                  <a key={p} href={`tel:${p.replace(/[^\d+]/g, "")}`} className="text-blue hover:underline">{p}</a>
+                ))}
+                {lead.other_emails.map((m) => (
+                  <a key={m} href={`mailto:${m}`} className="break-words text-blue hover:underline">{m}</a>
+                ))}
+              </div>
+            )}
             <p className="text-[13px] text-steel">
               Form: {lead.page_type === "interactive" ? "interactive landing page" : `${lead.page_type}, ${lead.answers.length > 0 ? "advanced" : "basic"}`}
               {lead.offer ? ` · ${lead.offer}` : ""}
@@ -280,6 +291,7 @@ function eventTitle(e: LeadEvent) {
     case "follow_up":
       return e.meta?.phase === "after_call" ? `${who} followed up after the call` : `${who} followed up`;
     case "update":
+      if (e.meta?.form) return "Filled the form again";
       return `${who} updated the details`;
     case "message_out":
       return `Email sent by ${who}`;
