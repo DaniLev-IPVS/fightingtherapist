@@ -9,6 +9,9 @@ import { AdminNav, NavLinks } from "@/components/admin/nav";
 export const metadata: Metadata = {
   title: { default: "Admin", template: "%s | Admin" },
   robots: { index: false, follow: false },
+  // Its own home-screen app, so phones open the admin (not the website) and iPhones allow notifications.
+  manifest: "/admin.webmanifest",
+  appleWebApp: { capable: true, title: "FT Leads" },
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

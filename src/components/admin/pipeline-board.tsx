@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { programLabel } from "@/lib/leads";
-import { sourceLabel } from "@/lib/source";
+import { SourcePath } from "@/components/admin/source-path";
 import {
   STAGES,
   STAGE_TONE,
@@ -427,7 +427,7 @@ function CardBody({
         {lead.status === "closed" || lead.status === "past_client"
           ? lead.monthly_cents != null && <span className="font-semibold text-emerald-700">{formatMoney(lead.monthly_cents)}/mo</span>
           : lead.deal_cents != null && <span className="font-semibold text-charcoal">{formatMoney(lead.deal_cents)}</span>}
-        <span className="ml-auto text-steel-light">{sourceLabel(lead.source)}</span>
+        <SourcePath source={lead.source} detail={lead.source_detail} className="ml-auto text-steel" />
       </div>
       {lead.next_follow_up && stageOf(lead.status).open && (
         <p className={cn("text-[12px] font-semibold", overdue ? "text-red-700" : "text-steel")}>

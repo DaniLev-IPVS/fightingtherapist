@@ -54,6 +54,8 @@ export type BoardLead = {
   phone: string | null;
   goal: string;
   source: string;
+  /** Where on the platform: "Bio", "Comment", "Ad"... Null when unknown. */
+  source_detail: string | null;
   status: Stage;
   calls: number;
   follow_ups: number;

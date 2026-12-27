@@ -2,6 +2,7 @@ import Link from "next/link";
 import { leadStats, listLeads } from "@/lib/crm";
 import { MONTHLY_CLIENT_GOAL, STAGES, STAGE_TONE, formatMoney, stageOf } from "@/lib/pipeline";
 import { sourceLabel } from "@/lib/source";
+import { SourcePath } from "@/components/admin/source-path";
 import { GymPage, PageHeader, formatDate } from "@/components/admin/ui";
 import { StageIcon } from "@/components/admin/stage-icons";
 import { Avatar } from "@/components/admin/pipeline-board";
@@ -150,7 +151,11 @@ export default async function DashboardPage() {
                       <Avatar name={l.name} src={l.photo_thumb} className={cn("h-9 w-9 text-[12px]", STAGE_TONE[s.value].bg, STAGE_TONE[s.value].text)} />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="truncate font-semibold text-white">{l.name}</span>
-                        <span className="text-[13px] text-steel-light">{sourceLabel(l.source)} · {formatDate(l.created_at)}</span>
+                        <span className="flex min-w-0 items-center gap-1.5 text-[13px] text-steel-light">
+                          <SourcePath source={l.source} detail={l.source_detail} />
+                          <span aria-hidden="true">·</span>
+                          <span className="shrink-0">{formatDate(l.created_at)}</span>
+                        </span>
                       </span>
                       <span className="inline-flex items-center gap-1.5 text-[12.5px] text-mist">
                         <StageIcon name={s.icon} className="h-4 w-4" />

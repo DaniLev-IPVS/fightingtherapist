@@ -1,5 +1,6 @@
-import { NextResponse } from "next/server";
+import { NextResponse, after } from "next/server";
 import { validateLead, type LeadInput } from "@/lib/leads";
+import { alertNewLead } from "@/lib/alerts";
 import { saveLead } from "@/lib/crm";
 import { freeDownloadFor } from "@/lib/products";
 
@@ -21,7 +22,9 @@ export async function POST(request: Request) {
   }
 
   try {
-    await saveLead(body as LeadInput, request.headers.get("user-agent"));
+    const lead = await saveLead(body as LeadInput, request.headers.get("user-agent"));
+    // Runs once the visitor has their answer, so a slow email never holds up the form.
+    after(() => alertNewLead(lead));
   } catch (error) {
     console.error("[lead] save failed", error);
     return NextResponse.json(

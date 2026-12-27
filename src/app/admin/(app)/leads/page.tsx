@@ -2,7 +2,8 @@ import Link from "next/link";
 import { programLabel } from "@/lib/leads";
 import { listLeads, type ListLead } from "@/lib/crm";
 import { STAGES, STAGE_TONE, formatMoney, isStage, stageOf, todayISO } from "@/lib/pipeline";
-import { SOURCES, sourceLabel } from "@/lib/source";
+import { SOURCES } from "@/lib/source";
+import { SourcePath } from "@/components/admin/source-path";
 import { GymPage, PageHeader, formatDate, inputClass } from "@/components/admin/ui";
 import { Avatar, PipelineBoard } from "@/components/admin/pipeline-board";
 import { StageIcon } from "@/components/admin/stage-icons";
@@ -189,7 +190,7 @@ function List({ leads }: { leads: ListLead[] }) {
                   <td className={cn("whitespace-nowrap px-4 py-3", due ? "font-semibold text-red-700" : "text-steel")}>
                     {l.next_follow_up ? formatDate(`${l.next_follow_up}T12:00:00Z`) : "—"}
                   </td>
-                  <td className="px-4 py-3">{sourceLabel(l.source)}</td>
+                  <td className="px-4 py-3"><SourcePath source={l.source} detail={l.source_detail} /></td>
                   <td className="whitespace-nowrap px-4 py-3 text-steel">{formatDate(l.created_at)}</td>
                 </tr>
               );

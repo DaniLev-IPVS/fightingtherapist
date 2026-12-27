@@ -9,6 +9,7 @@ const LINKS: { href: string; label: string; short?: string; exact?: boolean }[] 
   { href: "/admin/leads", label: "Leads" },
   { href: "/admin/products", label: "Products" },
   { href: "/admin/tracking", label: "Tracking & analytics", short: "Tracking" },
+  { href: "/admin/alerts", label: "Alerts" },
 ];
 
 export function AdminNav() {
@@ -27,7 +28,7 @@ export function NavLinks({ path }: { path: string | null }) {
             href={l.href}
             aria-current={on ? "page" : undefined}
             className={cn(
-              "shrink-0 rounded-[4px] px-2 py-2 font-mono md:px-3 text-[12px] uppercase tracking-[0.1em] transition-colors",
+              "shrink-0 rounded-[4px] px-1.5 py-2 font-mono text-[11px] uppercase tracking-[0.03em] transition-colors md:px-3 md:text-[12px] md:tracking-[0.1em]",
               on ? "bg-white/10 text-white" : "text-mist hover:bg-white/5 hover:text-white",
             )}
           >

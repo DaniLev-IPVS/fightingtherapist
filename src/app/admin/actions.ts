@@ -26,6 +26,7 @@ import {
   type ProductInput,
 } from "@/lib/products";
 
+import { addDevice, removeContact, removeDevice, saveContact, testDevice, testEmail, testText, type ContactKind, type DeviceInput } from "@/lib/alerts";
 import { categoryNameTaken, createCategory, ensureLink, renameCategory, setCategoryArchived, setLinkArchived } from "@/lib/tracking";
 import { KINDS, PLATFORMS, slugify as tagify, type Category } from "@/lib/utm";
 
@@ -265,6 +266,68 @@ export async function switchProduct(form: FormData) {
   await setProductStatus(product.id, on ? "published" : "draft");
   revalidatePath("/admin/products", "layout");
   updateTag("products");
+}
+
+/* ── New-lead alerts ── */
+
+const isPushUrl = (v: unknown): v is string => typeof v === "string" && v.length < 1000 && v.startsWith("https://");
+
+/** Canadian and US numbers can be typed any way; others need their + and country code. */
+function phoneNumber(v: string) {
+  const digits = v.replace(/\D/g, "");
+  if (v.trim().startsWith("+")) return /^[1-9]\d{7,14}$/.test(digits) ? `+${digits}` : null;
+  const local = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+  return /^[2-9]\d{2}[2-9]\d{6}$/.test(local) ? `+1${local}` : null;
+}
+
+export async function saveAlertContact(input: { kind: ContactKind; address: string; id?: string }): Promise<Saved> {
+  await requireAdmin();
+  const typed = String(input?.address ?? "").trim();
+  if (input.kind !== "email" && input.kind !== "sms") return { error: "Reload the page and try again." };
+  if (input.id != null && !UUID.test(input.id)) return { error: "Reload the page and try again." };
+  const address = input.kind === "sms" ? phoneNumber(typed) : /^[^\s@,<>]+@[^\s@,<>]+\.[^\s@,<>]{2,}$/.test(typed) && typed.length <= 254 ? typed.toLowerCase() : null;
+  if (!address) return { error: input.kind === "sms" ? "Enter a phone number like 514-555-0100." : "Enter an email like name@example.com." };
+  const error = await saveContact(input.kind, address, input.id);
+  if (!error) revalidatePath("/admin/alerts");
+  return { error };
+}
+
+export async function removeAlertContact(id: string): Promise<Saved> {
+  await requireAdmin();
+  if (UUID.test(id)) await removeContact(id);
+  revalidatePath("/admin/alerts");
+  return {};
+}
+
+export async function turnOnPhoneAlerts(d: DeviceInput): Promise<Saved> {
+  await requireAdmin();
+  if (!isPushUrl(d?.endpoint) || !/^[\w-]{20,200}=*$/.test(d.p256dh) || !/^[\w-]{10,100}=*$/.test(d.auth)) return { error: "This browser sent something unexpected. Try again." };
+  try {
+    await addDevice(d);
+    return {};
+  } catch (error) {
+    console.error("[alerts] saving a device failed", error);
+    return { error: "Couldn't save this device. Try again." };
+  }
+}
+
+export async function turnOffPhoneAlerts(endpoint: string): Promise<Saved> {
+  await requireAdmin();
+  if (isPushUrl(endpoint)) await removeDevice(endpoint);
+  return {};
+}
+
+export async function sendTestAlert(kind: ContactKind | "device", endpoint?: string): Promise<Saved> {
+  await requireAdmin();
+  try {
+    if (kind === "email") await testEmail();
+    else if (kind === "sms") await testText();
+    else if (!isPushUrl(endpoint) || !(await testDevice(endpoint))) return { error: "The notification didn't go through. Turn alerts off and on again on this device." };
+    return {};
+  } catch (error) {
+    console.error("[alerts] test failed", error);
+    return { error: "The test didn't go through. Ask Daniel to check the alert settings." };
+  }
 }
 
 /* ── Tracking ── */

@@ -16,6 +16,7 @@ export const PLATFORMS = [
 export const KINDS = [
   { value: "bio", label: "Profile or bio link" },
   { value: "post", label: "Post, video or description" },
+  { value: "comment", label: "Comment" },
   { value: "story", label: "Story" },
   { value: "dm", label: "Direct message" },
   { value: "paid", label: "Paid ad" },

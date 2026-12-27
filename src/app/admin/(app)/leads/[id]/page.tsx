@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { programLabel } from "@/lib/leads";
 import { getLead, type LeadEvent } from "@/lib/crm";
 import { STAGES, STAGE_TONE, formatMoney, stageLabel, stageOf, todayISO, type Counter } from "@/lib/pipeline";
-import { sourceLabel } from "@/lib/source";
+import { leadDetail } from "@/lib/source";
+import { SourcePath } from "@/components/admin/source-path";
 import { addNote, bumpLeadForm, removeLead, updateLeadStatus } from "@/app/admin/actions";
 import { Card, GymPage, btnDanger, btnGhost, formatDate, inputClass } from "@/components/admin/ui";
 import { StageIcon } from "@/components/admin/stage-icons";
@@ -49,7 +50,7 @@ export default async function LeadPage({ params }: PageProps<"/admin/leads/[id]"
             </span>
             <span>{programLabel(lead.goal)}</span>
             <span aria-hidden="true">·</span>
-            <span>From {sourceLabel(lead.source)}</span>
+            <SourcePath full source={lead.source} detail={leadDetail(lead.source, lead.attribution)} />
             <span aria-hidden="true">·</span>
             <span>{formatDate(lead.created_at)}</span>
           </div>

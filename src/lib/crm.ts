@@ -1,7 +1,8 @@
 import "server-only";
 import { db } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/dal";
-import { sourceFromTouch, type TouchLike } from "@/lib/source";
+import { leadDetail, sourceFromTouch, type TouchLike } from "@/lib/source";
+import type { NewLead } from "@/lib/alerts";
 import { checkInteractive } from "@/lib/interactive";
 import type { LeadInput } from "@/lib/leads";
 import { checkAnswers, cleanHandle, isLang, type SavedAnswer } from "@/lib/questionnaire";
@@ -60,7 +61,7 @@ type Attribution = { first?: TouchLike & Record<string, string>; last?: TouchLik
 const clip = (v: unknown, n: number) => (typeof v === "string" && v.trim() ? v.trim().slice(0, n) : null);
 
 /** Public: called by /api/leads. The first touch decides the source (how they found Zack). */
-export async function saveLead(input: LeadInput, userAgent: string | null) {
+export async function saveLead(input: LeadInput, userAgent: string | null): Promise<NewLead> {
   const attribution = (input.attribution && typeof input.attribution === "object" ? input.attribution : null) as Attribution | null;
   const first = attribution?.first ?? attribution?.last ?? null;
   const source = sourceFromTouch(first);
@@ -81,10 +82,11 @@ export async function saveLead(input: LeadInput, userAgent: string | null) {
       ${clip(first?.utm_content, 200)}, ${clip(first?.utm_term, 200)}, ${clip(first?.referrer, 300)},
       ${clip(first?.landing_page, 300)}, ${attribution ? JSON.stringify(attribution) : null}, ${clip(userAgent, 300)}
     )
-    returning id`;
-  const id = rows[0].id as string;
+    returning id, name, email, phone, goal, message, source`;
+  const lead = rows[0] as Omit<NewLead, "sourceDetail">;
+  const { id } = lead;
   await sql`insert into lead_events (lead_id, type, body) values (${id}, 'created', ${clip(input.message, 2000)})`;
-  return id;
+  return { ...lead, sourceDetail: leadDetail(source, attribution) };
 }
 
 export type LeadFilters = { status?: string; source?: string; q?: string };
@@ -92,7 +94,7 @@ export type ListLead = BoardLead & { email: string; utm_campaign: string | null;
 
 const OPEN = ["new", "no_answer", "follow_up", "booked", "booked_follow_up"];
 
-/** Cards for the board and rows for the list. Leaves out full photos and attribution. */
+/** Cards for the board and rows for the list. Leaves out full photos; attribution is boiled down to `source_detail`. */
 export async function listLeads(filters: LeadFilters = {}) {
   await requireAdmin();
   const status = isStage(filters.status) ? filters.status : null;
@@ -101,14 +103,18 @@ export async function listLeads(filters: LeadFilters = {}) {
   const rows = await db()`
     select id, name, email, phone, goal, source, status, calls, follow_ups, booked_follow_ups,
       deal_cents, monthly_cents, photo_thumb, to_char(next_follow_up, 'YYYY-MM-DD') as next_follow_up,
-      utm_campaign, utm_medium, created_at, stage_changed_at
+      utm_campaign, utm_medium, created_at, stage_changed_at,
+      attribution->'first' as first_touch, attribution->'last' as last_touch
     from leads
     where (${status}::text is null or status = ${status})
       and (${source}::text is null or source = ${source})
       and (${q}::text is null or lower(name) like ${q} or lower(email) like ${q} or coalesce(phone, '') like ${q})
     order by stage_changed_at desc
     limit 1000`;
-  return rows as ListLead[];
+  return rows.map(({ first_touch, last_touch, ...l }) => ({
+    ...l,
+    source_detail: leadDetail(l.source, { first: first_touch, last: last_touch }),
+  })) as ListLead[];
 }
 
 const TORONTO_DAY = `date_trunc('day', now() at time zone 'America/Toronto') at time zone 'America/Toronto'`;
